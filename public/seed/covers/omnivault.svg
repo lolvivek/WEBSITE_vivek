@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="OmniVault placeholder cover">
+  <rect width="1200" height="750" fill="#0A0A0A"/>
+  <g stroke="#1F1F1F" stroke-width="1">
+    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M200 0V750M400 0V750M600 0V750M800 0V750M1000 0V750"/>
+  </g>
+  <g fill="#EAEAEA" font-family="Arial Black, Impact, sans-serif" font-weight="900" letter-spacing="-5">
+    <text x="64" y="330" font-size="200">OMNI</text>
+    <text x="64" y="540" font-size="200">VAULT</text>
+  </g>
+  <rect x="64" y="600" width="560" height="2" fill="#E61919"/>
+  <g fill="none" stroke="#EAEAEA" stroke-width="2">
+    <rect x="820" y="180" width="280" height="90"/>
+    <rect x="820" y="300" width="280" height="90"/>
+    <rect x="820" y="420" width="280" height="90"/>
+  </g>
+  <rect x="820" y="180" width="14" height="90" fill="#E61919"/>
+  <path d="M860 225H1060M860 345H1020M860 465H1070" stroke="#8A8A8A" stroke-width="2"/>
+  <path d="M960 270V300M960 390V420" stroke="#EAEAEA" stroke-width="2"/>
+  <g fill="#EAEAEA" font-family="Courier New, monospace" font-size="16" letter-spacing="3">
+    <text x="820" y="150">AI MODELS</text>
+    <text x="820" y="560">CLOUD INTERFACE</text>
+    <text x="820" y="600" fill="#8A8A8A">STATUS: IN DEVELOPMENT</text>
+  </g>
+  <rect x="64" y="64" width="118" height="34" fill="#E61919"/>
+  <text x="78" y="87" fill="#0A0A0A" font-family="Courier New, monospace" font-size="18" font-weight="700">AI / 002</text>
+  <text x="64" y="712" fill="#8A8A8A" font-family="Courier New, monospace" font-size="16" letter-spacing="4">PLACEHOLDER ARTWORK / REPLACE IN ADMIN</text>
+  <text x="1136" y="712" text-anchor="end" fill="#EAEAEA" font-family="Courier New, monospace" font-size="16" letter-spacing="4">REV 0.1 / PRE-RELEASE</text>
+</svg>
