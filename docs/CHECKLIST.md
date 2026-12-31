@@ -6,8 +6,7 @@ LIMITATIONS.md).
 
 ## Phase 0 — Inspection and skills
 - [x] Inspected the workspace (a blank Vite starter; replaced it)
-- [x] Used the requested skills: `pick-ui-library`, `industrial-brutalist-ui`,
-      `find-skills`, `frontend-design`, `karpathy-guidelines`
+- [x] Used the requested skills: `pick-ui-library`,     `find-skills`, `frontend-design`, `karpathy-guidelines`
 - [x] No external skills or plugins installed; no unknown code added
 - [x] No paid services, no Supabase or Vercel, no external infrastructure touched
 
@@ -17,7 +16,7 @@ LIMITATIONS.md).
       announcements, changelogs, settings
 - [x] Indexes, constraints, migration runner, seed (4 projects, settings, changelog)
 - [x] Local dev and test database helper (embedded-postgres)
-- [~] Least-privilege `hub_app` role script for the container: not run locally
+- [~] Least-privilege `hydra_app` role script for the container: not run locally
 
 ## Phase 2 — Security core
 - [x] Argon2id password hashing and password policy

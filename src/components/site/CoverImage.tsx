@@ -14,11 +14,11 @@ export function CoverImage({
   if (!src) {
     return (
       <div
-        className={clsx('flex items-center justify-center bg-[var(--panel-2)] border border-[var(--line)]', className)}
+        className={clsx('flex items-center justify-center bg-[var(--panel-2)] w-full h-full', className)}
         role="img"
         aria-label={`${alt} (no cover image)`}
       >
-        <span className="font-mono-ui text-[10px] text-[var(--muted)]">[ NO COVER ]</span>
+        <span className="font-mono-ui text-[10px] text-[var(--muted)]">No cover yet</span>
       </div>
     )
   }
@@ -29,6 +29,7 @@ export function CoverImage({
       alt={alt}
       className={clsx('block object-cover w-full h-full bg-[var(--panel-2)]', className)}
       loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       draggable={false}
     />

@@ -93,8 +93,8 @@ export function LoginForm() {
         <button type="submit" className="btn btn-accent w-full" disabled={busy}>
           {busy ? 'Checking…' : 'Continue'}
         </button>
-        <p className="font-mono-ui text-[10px] text-[var(--muted)]">
-          REPEATED FAILED ATTEMPTS LOCK THE ACCOUNT TEMPORARILY.
+        <p className="text-sm text-[var(--muted)]">
+          Repeated failed attempts lock the account temporarily.
         </p>
       </form>
     </AuthShell>

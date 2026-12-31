@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import clsx from 'clsx'
+import { categoryLabel, projectAccentVar } from '@/lib/category'
 import { StatusBadge } from './StatusBadge'
 import { CoverImage } from './CoverImage'
 import type { PublicProject } from '@/lib/types'
@@ -12,6 +13,7 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
   const [canLeft, setCanLeft] = useState(false)
   const [canRight, setCanRight] = useState(true)
   const [dragging, setDragging] = useState(false)
+  const [progress, setProgress] = useState({ width: 100, shift: 0 })
   const suppressClick = useRef(false)
 
   const update = useCallback(() => {
@@ -19,6 +21,13 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
     if (!el) return
     setCanLeft(el.scrollLeft > 4)
     setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+    const max = el.scrollWidth - el.clientWidth
+    const ratio = max > 0 ? el.scrollLeft / max : 0
+    const visible = Math.min(1, el.clientWidth / el.scrollWidth)
+    setProgress({
+      width: visible * 100,
+      shift: ratio * (100 / visible - 100),
+    })
   }, [])
 
   useEffect(() => {
@@ -37,8 +46,9 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
     const el = trackRef.current
     if (!el) return
     const card = el.querySelector<HTMLElement>('.carousel-card')
-    const amount = (card?.offsetWidth ?? 320) + 1
-    el.scrollBy({ left: direction * amount, behavior: 'smooth' })
+    const amount = (card?.offsetWidth ?? 320) + 20
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ left: direction * amount, behavior: reduced ? 'auto' : 'smooth' })
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
@@ -70,23 +80,18 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
   }
 
   return (
-    <div
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured projects"
-      className="relative"
-    >
-      <div className="shell flex items-center justify-between gap-4 py-4">
-        <p className="font-mono-ui text-[10px] text-[var(--muted)]">
-          DRAG / SWIPE OR USE ARROWS <span className="text-[var(--fg)]">— {String(projects.length).padStart(2, '0')} ITEMS</span>
+    <div role="region" aria-roledescription="carousel" aria-label="Featured projects">
+      <div className="flex items-center justify-between gap-4 mb-4">
+        <p className="text-sm text-[var(--muted)]">
+          Slide, drag, or focus the rail and use the arrow keys.
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={() => step(-1)}
             disabled={!canLeft}
-            className="btn btn-ghost !px-3 !py-1.5"
-            aria-label="Previous project"
+            className="btn !px-3.5"
+            aria-label="Previous featured project"
           >
             ←
           </button>
@@ -94,8 +99,8 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
             type="button"
             onClick={() => step(1)}
             disabled={!canRight}
-            className="btn btn-ghost !px-3 !py-1.5"
-            aria-label="Next project"
+            className="btn !px-3.5"
+            aria-label="Next featured project"
           >
             →
           </button>
@@ -104,9 +109,16 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
 
       <div
         ref={trackRef}
+        tabIndex={0}
+        role="group"
+        aria-label="Featured projects, sliding list"
         className={clsx('carousel-track no-scrollbar', dragging && 'dragging')}
         onPointerDown={onPointerDown}
         onDragStart={(e) => e.preventDefault()}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+        }}
         onClickCapture={(e) => {
           if (suppressClick.current) {
             e.preventDefault()
@@ -116,64 +128,65 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
       >
         {projects.map((project) => {
           const latest = project.downloads[0]?.versions[0]
+          const accent = projectAccentVar(project.slug)
           return (
-            <article key={project.id} className="carousel-card">
+            <article
+              key={project.id}
+              className="carousel-card"
+              style={{ '--card-accent': accent } as CSSProperties}
+            >
               <Link
                 href={`/projects/${project.slug}`}
-                className="card-cover block relative aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--panel-2)]"
+                className="card-cover block relative aspect-[16/8.5] overflow-hidden bg-[var(--panel-2)]"
                 tabIndex={-1}
                 aria-hidden
               >
-                <CoverImage src={project.cover_url} alt={project.name} />
-                <span className="absolute top-0 left-0 bg-[var(--bg)] border-r border-b border-[var(--line)] px-2.5 py-1 font-mono-ui text-[10px]">
-                  {project.status === 'released' ? 'PUBLIC' : 'PRE-RELEASE'}
-                </span>
+                <CoverImage src={project.cover_url} alt={`${project.name} cover art`} />
               </Link>
 
-              <div className="p-5 flex flex-col flex-1 gap-4">
+              <div className="p-5 flex flex-col flex-1 gap-3">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="macro text-[1.55rem] leading-[0.95]">
+                  <h3 className="heading text-[1.45rem]">
                     <Link href={`/projects/${project.slug}`} className="hover:text-[var(--accent)] transition-colors">
                       {project.name}
                     </Link>
                   </h3>
-                  <StatusBadge status={project.status} className="mt-1.5 shrink-0" />
+                  <StatusBadge status={project.status} className="mt-1 shrink-0" />
                 </div>
 
-                <p className="text-sm text-[var(--muted)] leading-relaxed min-h-[3.9rem]">
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
                   {project.short_description}
                 </p>
 
-                <ul className="flex flex-wrap gap-1.5" aria-label="Technology stack">
-                  {project.tech_stack.slice(0, 5).map((tech) => (
-                    <li
-                      key={tech}
-                      className="font-mono-ui text-[10px] px-2 py-0.5 border border-[var(--line-strong)] text-[var(--muted)]"
-                    >
-                      {tech}
-                    </li>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="tag" style={{ color: accent, borderColor: accent }}>
+                    {categoryLabel(project)}
+                  </span>
+                  {latest ? <span className="tag">v{latest.version}</span> : null}
+                  {project.tech_stack.slice(0, 3).map((tech) => (
+                    <span key={tech} className="tag">{tech}</span>
                   ))}
-                </ul>
+                </div>
 
-                <div className="mt-auto pt-4 border-t border-[var(--line)] flex flex-wrap gap-2">
-                  <Link href={`/projects/${project.slug}`} className="btn !py-2 !px-3 flex-1">
-                    View details
+                <div className="mt-auto pt-3 flex flex-wrap gap-2">
+                  <Link href={`/projects/${project.slug}`} className="btn flex-1">
+                    View {project.name}
                   </Link>
                   {latest ? (
                     <a
                       href={`/api/download/${latest.id}`}
-                      className="btn btn-accent !py-2 !px-3"
+                      className="btn btn-accent"
                       title={`Download ${latest.file_name} (${latest.version})`}
                     >
-                      ↓ {latest.version}
+                      Download v{latest.version}
                     </a>
                   ) : (
                     <span
-                      className="btn btn-ghost !py-2 !px-3 btn-disabled"
-                      title="No public download available yet"
+                      className="btn btn-ghost btn-disabled"
+                      title="No public download yet"
                       aria-disabled="true"
                     >
-                      No build yet
+                      Coming soon
                     </span>
                   )}
                 </div>
@@ -181,6 +194,9 @@ export function ProjectCarousel({ projects }: { projects: PublicProject[] }) {
             </article>
           )
         })}
+      </div>
+      <div className="rail-progress" aria-hidden="true">
+        <span style={{ width: `${progress.width}%`, transform: `translateX(${progress.shift}%)` }} />
       </div>
     </div>
   )

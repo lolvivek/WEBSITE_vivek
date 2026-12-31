@@ -1,4 +1,4 @@
--- Project Hub initial schema
+-- HYDRA initial schema
 CREATE TABLE IF NOT EXISTS schema_migrations (
   version text PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()

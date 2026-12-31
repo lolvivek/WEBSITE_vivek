@@ -17,7 +17,7 @@ umask 077
 mkdir -p "$DEST"
 
 echo "[backup] PostgreSQL dump -> $DEST/db.dump"
-docker compose exec -T db pg_dump -U hub_owner -d hub --format=custom --no-owner > "$DEST/db.dump"
+docker compose exec -T db pg_dump -U hydra_owner -d hydra --format=custom --no-owner > "$DEST/db.dump"
 
 echo "[backup] uploaded files -> $DEST/storage.tar.gz"
 tar -czf "$DEST/storage.tar.gz" -C "$ROOT/data" storage

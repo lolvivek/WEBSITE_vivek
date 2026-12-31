@@ -8,16 +8,20 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-[var(--bg)]">
       <div className="w-full max-w-md">
         <div className="flex items-center gap-2.5 mb-6">
-          <span className="inline-block w-3 h-3 bg-[var(--accent)]" aria-hidden />
-          <span className="font-mono-ui text-[11px] text-[var(--muted)]">PROJECT HUB // CONTROL</span>
+          <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points="16,2 28,11 23,28 9,28 4,11" fill="none" stroke="var(--accent)" strokeWidth="2.5" />
+            <circle cx="16" cy="16" r="3.5" fill="var(--accent)" />
+          </svg>
+          <span className="font-extrabold tracking-[0.14em]">HYDRA</span>
+          <span className="text-sm text-[var(--muted)]">Admin</span>
         </div>
-        <div className="border border-[var(--line-strong)] bg-[var(--panel)] p-6">
-          <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ {title.toUpperCase()} ]</p>
-          <h1 className="macro text-[2.2rem] mt-2">{title}</h1>
+        <div className="panel !p-6">
+          <p className="eyebrow">Private admin</p>
+          <h1 className="heading text-[2.2rem] mt-2">{title}</h1>
           {subtitle ? <p className="text-sm text-[var(--muted)] mt-3">{subtitle}</p> : null}
           <div className="mt-6">{children}</div>
         </div>
-        <p className="font-mono-ui text-[10px] text-[var(--muted)] mt-4">SECURE ADMIN ACCESS / HTTPS ONLY IN PRODUCTION</p>
+        <p className="text-sm text-[var(--muted)] mt-4">Secure admin access. HTTPS only in production.</p>
       </div>
     </div>
   )
@@ -28,7 +32,7 @@ export function Alert({ kind = 'error', children }: { kind?: 'error' | 'info' | 
     <div
       role={kind === 'error' ? 'alert' : 'status'}
       className={clsx(
-        'border px-3 py-2.5 text-sm mb-4',
+        'border rounded px-3 py-2.5 text-sm mb-4',
         kind === 'error' && 'border-[var(--accent)] text-[var(--accent)]',
         kind === 'ok' && 'border-[var(--ok)] text-[var(--ok)]',
         kind === 'info' && 'border-[var(--line-strong)] text-[var(--muted)]',
@@ -71,9 +75,9 @@ export function Panel({
   className?: string
 }) {
   return (
-    <section className={clsx('border border-[var(--line-strong)] bg-[var(--panel)]', className)}>
+    <section className={clsx('panel !p-0 overflow-hidden', className)}>
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--line)]">
-        <h2 className="font-mono-ui text-[11px] text-[var(--fg)]">[ {title.toUpperCase()} ]</h2>
+        <h2 className="heading text-base">{title}</h2>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </header>
       <div className="p-4">{children}</div>
@@ -116,8 +120,8 @@ export function ConfirmDialog({
       }}
     >
       <div className="p-5">
-        <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ CONFIRM ACTION ]</p>
-        <h2 id="confirm-title" className="macro text-[1.6rem] mt-2">{title}</h2>
+        <p className="eyebrow">Confirm action</p>
+        <h2 id="confirm-title" className="heading text-[1.6rem] mt-2">{title}</h2>
         <p className="text-sm text-[var(--muted)] mt-3">{message}</p>
         <div className="flex justify-end gap-2 mt-6">
           <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>

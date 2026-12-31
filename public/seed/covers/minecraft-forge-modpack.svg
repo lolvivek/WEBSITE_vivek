@@ -1,28 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Custom Minecraft Forge Modpack placeholder cover">
-  <rect width="1200" height="750" fill="#0A0A0A"/>
-  <g stroke="#1F1F1F" stroke-width="1">
-    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M200 0V750M400 0V750M600 0V750M800 0V750M1000 0V750"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Blocky green landscape with stacked crates">
+  <rect width="640" height="340" fill="#0e1710"/>
+  <g>
+    <rect x="0" y="250" width="80" height="90" fill="#3d6b2f"/>
+    <rect x="80" y="215" width="80" height="125" fill="#4c7f3a"/>
+    <rect x="160" y="250" width="80" height="90" fill="#355e29"/>
+    <rect x="400" y="235" width="80" height="105" fill="#4c7f3a"/>
+    <rect x="480" y="200" width="80" height="140" fill="#3d6b2f"/>
+    <rect x="560" y="250" width="80" height="90" fill="#355e29"/>
+    <rect x="240" y="275" width="160" height="65" fill="#2c4f22"/>
   </g>
-  <g fill="#EAEAEA" font-family="Arial Black, Impact, sans-serif" font-weight="900" letter-spacing="-5">
-    <text x="64" y="300" font-size="170">FORGE</text>
-    <text x="64" y="455" font-size="170">MODPACK</text>
+  <g fill="#8fc97a">
+    <rect x="0" y="250" width="80" height="14"/><rect x="80" y="215" width="80" height="14"/>
+    <rect x="160" y="250" width="80" height="14"/><rect x="400" y="235" width="80" height="14"/>
+    <rect x="480" y="200" width="80" height="14"/><rect x="560" y="250" width="80" height="14"/>
   </g>
-  <g fill="#141414" stroke="#EAEAEA" stroke-width="3">
-    <rect x="860" y="120" width="130" height="130"/>
-    <rect x="990" y="250" width="130" height="130"/>
-    <rect x="860" y="380" width="130" height="130"/>
-    <rect x="730" y="250" width="130" height="130"/>
+  <g stroke="#0a0a0c" stroke-width="4">
+    <rect x="255" y="150" width="130" height="130" fill="#6e5a3d"/>
   </g>
-  <rect x="860" y="120" width="130" height="24" fill="#E61919"/>
-  <rect x="860" y="380" width="40" height="40" fill="#E61919"/>
-  <path d="M925 250V380M860 315H760" stroke="#8A8A8A" stroke-width="2" stroke-dasharray="6 6"/>
-  <g fill="#EAEAEA" font-family="Courier New, monospace" font-size="18" letter-spacing="3">
-    <text x="64" y="530">MINECRAFT 1.20.1 / JAVA / GECKOLIB</text>
-    <text x="64" y="566" fill="#8A8A8A">POWERS / MONSTERS / WEAPONS / ANIMATION</text>
-    <text x="64" y="612" fill="#8A8A8A">STATUS: IN DEVELOPMENT</text>
+  <polyline points="255,185 320,185 320,280" fill="none" stroke="#f0a832" stroke-width="5"/>
+  <g fill="#f4f2ed" opacity=".8">
+    <rect x="110" y="70" width="8" height="8"/><rect x="520" y="55" width="8" height="8"/>
+    <rect x="455" y="120" width="6" height="6"/><rect x="165" y="135" width="6" height="6"/>
   </g>
-  <rect x="64" y="64" width="118" height="34" fill="#E61919"/>
-  <text x="78" y="87" fill="#0A0A0A" font-family="Courier New, monospace" font-size="18" font-weight="700">GAME / 004</text>
-  <text x="64" y="712" fill="#8A8A8A" font-family="Courier New, monospace" font-size="16" letter-spacing="4">PLACEHOLDER ARTWORK / REPLACE IN ADMIN</text>
-  <text x="1136" y="712" text-anchor="end" fill="#EAEAEA" font-family="Courier New, monospace" font-size="16" letter-spacing="4">REV 0.1 / IN DEV</text>
 </svg>

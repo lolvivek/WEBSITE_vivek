@@ -16,12 +16,13 @@ import { buildZip, validZip, pngBytes } from './zip-builder.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = 3100
 const BASE = `http://127.0.0.1:${PORT}`
-const ADMIN_PATH = 'hub-test-9f3a7c1e5b2d'
+const ADMIN_PATH = 'hydra-test-9f3a7c1e5b2d'
 const SETUP_TOKEN = 'test-setup-token-0123456789abcdef'
 const APP_SECRET = 'test-app-secret-0123456789abcdef0123456789abcdef'
 const DB_ADMIN_URL = process.env.TEST_PG_ADMIN_URL || 'postgresql://postgres:postgres@127.0.0.1:5433/postgres'
-const TEST_DB_URL = process.env.TEST_DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5433/project_hub_test'
+const TEST_DB_URL = process.env.TEST_DATABASE_URL || 'postgresql://postgres:postgres@127.0.0.1:5433/project_hydra_test'
 const STORAGE_DIR = path.join(root, '.test-storage')
+const BLOB_MOCK_DIR = path.join(root, '.test-blob-mock')
 
 const OWNER = { username: 'owner', password: 'Owner-Passw0rd-2026!x', display: 'Hub Owner' }
 const EDITOR = { username: 'editor', password: 'Editor-Passw0rd-2026!x', display: 'Hub Editor' }
@@ -66,7 +67,7 @@ function makeClient() {
     async raw(method, urlPath, { body, headers = {}, csrf = true } = {}) {
       const h = { ...headers }
       if (jar.size) h.cookie = this.cookieHeader()
-      if (csrf && jar.has('hub_csrf') && !('x-csrf-token' in h)) h['x-csrf-token'] = jar.get('hub_csrf')
+      if (csrf && jar.has('hydra_csrf') && !('x-csrf-token' in h)) h['x-csrf-token'] = jar.get('hydra_csrf')
       const res = await fetch(BASE + urlPath, { method, headers: h, body, redirect: 'manual' })
       this.storeCookies(res.headers.getSetCookie())
       return res
@@ -79,7 +80,7 @@ function makeClient() {
         h['content-type'] = 'application/json'
         body = JSON.stringify(json)
       }
-      if (csrf && jar.has('hub_csrf') && !('x-csrf-token' in h)) h['x-csrf-token'] = jar.get('hub_csrf')
+      if (csrf && jar.has('hydra_csrf') && !('x-csrf-token' in h)) h['x-csrf-token'] = jar.get('hydra_csrf')
       const res = await fetch(BASE + urlPath, { method, headers: h, body, redirect: 'manual' })
       const setCookies = res.headers.getSetCookie()
       this.storeCookies(setCookies)
@@ -102,7 +103,7 @@ function makeClient() {
 }
 
 function totpCode(secretBase32) {
-  return new TOTP({ issuer: 'Project Hub', label: OWNER.username, algorithm: 'SHA1', digits: 6, period: 30, secret: Secret.fromBase32(secretBase32) }).generate()
+  return new TOTP({ issuer: 'HYDRA', label: OWNER.username, algorithm: 'SHA1', digits: 6, period: 30, secret: Secret.fromBase32(secretBase32) }).generate()
 }
 
 function encryptTestSecret(plain, secret = APP_SECRET) {
@@ -150,8 +151,8 @@ function assertError(res, status, label) {
 // ---------- Boot test environment ----------
 const adminClient = new pg.Client({ connectionString: DB_ADMIN_URL })
 await adminClient.connect()
-await adminClient.query(`DROP DATABASE IF EXISTS project_hub_test WITH (FORCE)`)
-await adminClient.query(`CREATE DATABASE project_hub_test`)
+await adminClient.query(`DROP DATABASE IF EXISTS project_hydra_test WITH (FORCE)`)
+await adminClient.query(`CREATE DATABASE project_hydra_test`)
 await adminClient.end()
 await migrate(TEST_DB_URL)
 await seed(TEST_DB_URL)
@@ -160,47 +161,57 @@ await fs.rm(STORAGE_DIR, { recursive: true, force: true })
 const db = new pg.Client({ connectionString: TEST_DB_URL })
 await db.connect()
 
-const server = spawn(process.execPath, ['.next/standalone/server.js'], {
-  cwd: root,
-  env: {
-    ...process.env,
-    NODE_ENV: 'production',
-    HOSTNAME: '127.0.0.1',
-    PORT: String(PORT),
-    DATABASE_URL: TEST_DB_URL,
-    STORAGE_DIR,
-    ADMIN_PATH,
-    SETUP_TOKEN,
-    APP_SECRET,
-    COOKIE_SECURE: 'false',
-    SESSION_IDLE_MINUTES: '30',
-    SESSION_ABSOLUTE_HOURS: '12',
-    MAX_ZIP_MB: '1',
-    MAX_IMAGE_MB: '1',
-  },
-  stdio: ['ignore', 'pipe', 'pipe'],
-})
+let server = null
 let serverLog = ''
-server.stdout.on('data', (d) => { serverLog += d })
-server.stderr.on('data', (d) => { serverLog += d })
+function startServer(extraEnv = {}) {
+  serverLog = ''
+  server = spawn(process.execPath, ['.next/standalone/server.js'], {
+    cwd: root,
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      HOSTNAME: '127.0.0.1',
+      PORT: String(PORT),
+      DATABASE_URL: TEST_DB_URL,
+      STORAGE_DIR,
+      ADMIN_PATH,
+      SETUP_TOKEN,
+      APP_SECRET,
+      COOKIE_SECURE: 'false',
+      SESSION_IDLE_MINUTES: '30',
+      SESSION_ABSOLUTE_HOURS: '12',
+      MAX_ZIP_MB: '1',
+      MAX_IMAGE_MB: '1',
+      ...extraEnv,
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  server.stdout.on('data', (d) => { serverLog += d })
+  server.stderr.on('data', (d) => { serverLog += d })
+  return server
+}
 
-async function stopServer() {
-  if (!server.killed) {
-    server.kill()
+async function waitReady() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const res = await fetch(`${BASE}/api/health`)
+      if (res.ok) return true
+    } catch { /* not ready */ }
     await new Promise((r) => setTimeout(r, 500))
   }
+  return false
 }
-process.on('exit', () => { try { server.kill() } catch { /* ignore */ } })
 
-let ready = false
-for (let i = 0; i < 60; i++) {
-  try {
-    const res = await fetch(`${BASE}/api/health`)
-    if (res.ok) { ready = true; break }
-  } catch { /* not ready */ }
-  await new Promise((r) => setTimeout(r, 500))
+async function stopServer() {
+  if (server && !server.killed) {
+    server.kill()
+    await new Promise((r) => setTimeout(r, 700))
+  }
 }
-if (!ready) {
+process.on('exit', () => { try { server?.kill() } catch { /* ignore */ } })
+
+startServer()
+if (!(await waitReady())) {
   console.error('Server did not start. Log:\n' + serverLog.slice(-3000))
   process.exit(1)
 }
@@ -218,12 +229,13 @@ try {
   await test('Homepage returns 200 with hero, all 4 seeded projects and download section', async () => {
     const res = await owner.req('GET', '/')
     eq(res.status, 200)
-    for (const name of ['PRITHVI', 'OmniVault', 'E-book Generator', 'Custom Minecraft Forge Modpack']) {
+    for (const name of ['PRITHVI', 'OmniVault', 'E-book Generator', 'Minecraft Mods and Modpacks']) {
       assert(res.text.includes(name), `homepage missing project ${name}`)
     }
-    assert(res.text.includes('SOFTWARE BUILT BY HAND'), 'hero title missing')
+    assert(res.text.includes('Every project. One catalogue.'), 'hero title missing')
+    assert(res.text.includes('HYDRA'), 'HYDRA branding missing')
     assert(res.text.includes('href="/downloads"'), 'downloads section/nav missing')
-    assert(res.text.includes('id="changelog"'), 'changelog section missing')
+    assert(res.text.includes('id="latest-releases"'), 'latest releases section missing')
     assert(res.text.includes('id="about"'), 'about section missing')
     assert(res.text.includes('id="contact"'), 'contact section missing')
     assert(res.text.includes('carousel-track'), 'carousel track missing')
@@ -233,7 +245,7 @@ try {
     const res = await owner.req('GET', '/')
     assert(!res.text.includes(ADMIN_PATH), 'admin path leaked in homepage HTML')
     assert(!res.text.includes('/api/download/'), 'seeded homepage shows download links without published files')
-    assert(res.text.includes('NO PUBLIC DOWNLOADS'), 'expected empty downloads state')
+    assert(res.text.includes('No releases published yet'), 'expected empty releases state')
     assert(!/href="\/admin/.test(res.text), 'obvious admin link present')
   })
 
@@ -246,9 +258,9 @@ try {
     const res = await owner.req('GET', '/projects/prithvi')
     eq(res.status, 200)
     assert(res.text.includes('PRITHVI'), 'project name missing')
-    assert(res.text.includes('IN DEVELOPMENT'), 'status label missing')
-    assert(res.text.includes('NO PUBLIC DOWNLOAD'), 'empty download state missing')
-    assert(res.text.includes('NO SCREENSHOTS PUBLISHED YET'), 'empty screenshot state missing')
+    assert(res.text.includes('In development'), 'status label missing')
+    assert(res.text.includes('No public download yet'), 'empty download state missing')
+    assert(res.text.includes('No screenshots published yet'), 'empty screenshot state missing')
     assert(!res.text.includes('/api/download/'), 'download link present without published build')
   })
 
@@ -260,12 +272,12 @@ try {
   await test('Downloads page returns 200 with empty state', async () => {
     const res = await owner.req('GET', '/downloads')
     eq(res.status, 200)
-    assert(res.text.includes('NO PUBLIC DOWNLOADS'), 'empty state missing')
+    assert(res.text.includes('No public downloads yet'), 'empty state missing')
   })
 
   await test('Theme toggle and no-flash theme script are present', async () => {
     const res = await owner.req('GET', '/')
-    assert(res.text.includes('hub-theme'), 'theme boot script missing')
+    assert(res.text.includes('hydra-theme'), 'theme boot script missing')
     assert(res.text.includes('Switch to light theme'), 'theme toggle missing')
     assert(res.text.includes('data-theme="dark"'), 'dark default missing')
   })
@@ -342,7 +354,7 @@ try {
     assert(row.password_hash.startsWith('$argon2id$'), 'password is not an Argon2id hash')
     assert(!row.password_hash.includes(OWNER.password), 'plaintext password stored')
     eq(row.totp_enabled, false)
-    const sessionCookie = cookieAttr(res.setCookies, 'hub_session')
+    const sessionCookie = cookieAttr(res.setCookies, 'hydra_session')
     assert(sessionCookie.includes('HttpOnly'), 'session cookie is not HttpOnly')
     assert(/samesite=lax/i.test(sessionCookie), `session cookie SameSite is not Lax: ${sessionCookie}`)
   })
@@ -391,7 +403,7 @@ try {
   await test('Dashboard renders after 2FA setup', async () => {
     const res = await owner.req('GET', `/${ADMIN_PATH}`)
     eq(res.status, 200)
-    assert(res.text.includes('CONTROL'), 'dashboard shell missing')
+    assert(res.text.includes('Admin dashboard'), 'dashboard shell missing')
     assert(res.text.includes('Projects'), 'dashboard tabs missing')
   })
 
@@ -451,8 +463,8 @@ try {
     const res = await c.req('POST', '/api/auth/login', { json: { username: OWNER.username, password: OWNER.password }, headers: { 'x-forwarded-for': '198.51.100.10' } })
     eq(res.status, 200, res.text)
     eq(res.data.step, 'totp')
-    assert(!c.jar.has('hub_session'), 'session must not exist before TOTP')
-    const challenge = cookieAttr(res.setCookies, 'hub_2fa')
+    assert(!c.jar.has('hydra_session'), 'session must not exist before TOTP')
+    const challenge = cookieAttr(res.setCookies, 'hydra_2fa')
     assert(challenge.includes('HttpOnly'), 'challenge cookie not HttpOnly')
     assert(/samesite=strict/i.test(challenge), 'challenge cookie not SameSite=Strict')
   })
@@ -462,7 +474,7 @@ try {
     await c.req('POST', '/api/auth/login', { json: { username: OWNER.username, password: OWNER.password }, headers: { 'x-forwarded-for': '198.51.100.11' } })
     const bad = await c.req('POST', '/api/auth/2fa', { json: { code: '000000' }, headers: { 'x-forwarded-for': '198.51.100.11' } })
     assert(bad.status === 401, `expected 401, got ${bad.status}`)
-    assert(!c.jar.has('hub_session'), 'session created with bad TOTP')
+    assert(!c.jar.has('hydra_session'), 'session created with bad TOTP')
   })
 
   await test('TOTP endpoint rejects requests without a challenge cookie', async () => {
@@ -476,8 +488,8 @@ try {
     const { first, final } = await login(c, OWNER.username, OWNER.password, () => totpCode(ownerTotpSecret), '198.51.100.12')
     eq(first.data.step, 'totp')
     eq(final.status, 200, final.text)
-    assert(c.jar.has('hub_session'), 'session cookie missing')
-    assert(!c.jar.has('hub_2fa'), 'challenge cookie not cleared')
+    assert(c.jar.has('hydra_session'), 'session cookie missing')
+    assert(!c.jar.has('hydra_2fa'), 'challenge cookie not cleared')
     for (const [k, v] of c.jar) owner.jar.set(k, v)
     const me = await owner.req('GET', '/api/admin/projects')
     eq(me.status, 200, 'session not accepted')
@@ -488,7 +500,7 @@ try {
     await c.req('POST', '/api/auth/login', { json: { username: OWNER.username, password: OWNER.password }, headers: { 'x-forwarded-for': '198.51.100.13' } })
     const res = await c.req('POST', '/api/auth/2fa', { json: { code: recoveryCodes[0] }, headers: { 'x-forwarded-for': '198.51.100.13' } })
     eq(res.status, 200, res.text)
-    assert(c.jar.has('hub_session'), 'no session after recovery code')
+    assert(c.jar.has('hydra_session'), 'no session after recovery code')
     const again = makeClient()
     await again.req('POST', '/api/auth/login', { json: { username: OWNER.username, password: OWNER.password }, headers: { 'x-forwarded-for': '198.51.100.14' } })
     const res2 = await again.req('POST', '/api/auth/2fa', { json: { code: recoveryCodes[0] }, headers: { 'x-forwarded-for': '198.51.100.14' } })
@@ -502,7 +514,7 @@ try {
   await test('Expired session is rejected (401)', async () => {
     const c = makeClient()
     await login(c, OWNER.username, OWNER.password, () => totpCode(ownerTotpSecret), '198.51.100.15')
-    const token = c.jar.get('hub_session')
+    const token = c.jar.get('hydra_session')
     const hash = crypto.createHash('sha256').update(token).digest('hex')
     await db.query(`UPDATE sessions SET expires_at = now() - interval '1 minute' WHERE token_hash = $1`, [hash])
     const res = await c.req('GET', '/api/admin/projects')
@@ -512,7 +524,7 @@ try {
   await test('Idle session is rejected and revoked after inactivity timeout', async () => {
     const c = makeClient()
     await login(c, OWNER.username, OWNER.password, () => totpCode(ownerTotpSecret), '198.51.100.16')
-    const token = c.jar.get('hub_session')
+    const token = c.jar.get('hydra_session')
     const hash = crypto.createHash('sha256').update(token).digest('hex')
     await db.query(`UPDATE sessions SET last_seen_at = now() - interval '31 minutes' WHERE token_hash = $1`, [hash])
     const res = await c.req('GET', '/api/admin/projects')
@@ -523,8 +535,8 @@ try {
 
   await test('Random or malformed session tokens are rejected', async () => {
     const c = makeClient()
-    c.jar.set('hub_session', 'a'.repeat(64))
-    c.jar.set('hub_csrf', 'b'.repeat(64))
+    c.jar.set('hydra_session', 'a'.repeat(64))
+    c.jar.set('hydra_csrf', 'b'.repeat(64))
     const res = await c.req('GET', '/api/admin/projects')
     assertError(res, 401, 'random token')
   })
@@ -569,8 +581,8 @@ try {
   await test('CSRF header without the CSRF cookie returns 403', async () => {
     const c = makeClient()
     for (const [k, v] of owner.jar) c.jar.set(k, v)
-    c.jar.delete('hub_csrf')
-    const res = await c.req('POST', '/api/admin/projects', { json: projectPayload(), headers: { 'x-csrf-token': owner.jar.get('hub_csrf') } })
+    c.jar.delete('hydra_csrf')
+    const res = await c.req('POST', '/api/admin/projects', { json: projectPayload(), headers: { 'x-csrf-token': owner.jar.get('hydra_csrf') } })
     assertError(res, 403, 'csrf cookie missing')
   })
 
@@ -804,7 +816,7 @@ try {
     const res = await owner.req('PATCH', `/api/admin/downloads/${download.id}`, { json: { is_published: true } })
     eq(res.status, 200)
     const page = await (await fetch(`${BASE}/downloads`)).text()
-    assert(page.includes('NO PUBLIC DOWNLOADS'), 'download with no published version should stay hidden')
+    assert(page.includes('No public downloads yet'), 'download with no published version should stay hidden')
   })
 
   await test('Publishing a version makes it publicly downloadable with safe headers', async () => {
@@ -819,7 +831,7 @@ try {
     const bytes = Buffer.from(await dl.arrayBuffer())
     assert(bytes.equals(zipBytes), 'downloaded bytes differ from upload')
     const page = await (await fetch(`${BASE}/downloads`)).text()
-    assert(page.includes('V1.0.0'), 'latest version not displayed')
+    assert(page.includes('v1.0.0'), 'latest version not displayed')
     assert(page.includes('Unzip into the game folder.'), 'install instructions not displayed')
     assert(page.includes('First test build'), 'changelog not displayed')
     assert(page.includes(`/api/download/${version.id}`), 'download link missing')
@@ -838,7 +850,7 @@ try {
     const old = item.all_versions.find((v) => v.id === version.id)
     eq(old.is_latest, false, 'old version still marked latest')
     const page = await (await fetch(`${BASE}/downloads`)).text()
-    assert(page.includes('V2.0.0') && page.includes('V1.0.0'), 'both versions should be listed')
+    assert(page.includes('v2.0.0') && page.includes('v1.0.0'), 'both versions should be listed')
     const dl1 = await fetch(`${BASE}/api/download/${version.id}`)
     const dl2 = await fetch(`${BASE}/api/download/${version.id2}`)
     eq(dl1.status, 200, 'old version not downloadable')
@@ -975,19 +987,19 @@ try {
     const other = makeClient()
     const { final } = await login(other, OWNER.username, OWNER.password, () => totpCode(ownerTotpSecret), '198.51.100.50')
     eq(final.status, 200, final.text)
-    const oldToken = owner.jar.get('hub_session')
-    const oldCsrf = owner.jar.get('hub_csrf')
+    const oldToken = owner.jar.get('hydra_session')
+    const oldCsrf = owner.jar.get('hydra_csrf')
     newPassword = 'New-Owner-Passw0rd-2026!y'
     const res = await owner.req('POST', '/api/admin/security/password', { json: { current_password: OWNER.password, new_password: newPassword } })
     eq(res.status, 200, res.text)
-    assert(owner.jar.get('hub_session') !== oldToken, 'session token not rotated after password change')
-    assert(owner.jar.get('hub_csrf') !== oldCsrf, 'CSRF token not rotated after password change')
-    eq(res.data.csrfToken, owner.jar.get('hub_csrf'), 'returned CSRF token mismatch')
+    assert(owner.jar.get('hydra_session') !== oldToken, 'session token not rotated after password change')
+    assert(owner.jar.get('hydra_csrf') !== oldCsrf, 'CSRF token not rotated after password change')
+    eq(res.data.csrfToken, owner.jar.get('hydra_csrf'), 'returned CSRF token mismatch')
     eq((await owner.req('GET', '/api/admin/projects')).status, 200, 'new session not valid')
     assertError(await other.req('GET', '/api/admin/projects'), 401, 'other session survived password change')
     const stale = makeClient()
-    stale.jar.set('hub_session', oldToken)
-    stale.jar.set('hub_csrf', oldCsrf)
+    stale.jar.set('hydra_session', oldToken)
+    stale.jar.set('hydra_csrf', oldCsrf)
     assertError(await stale.req('GET', '/api/admin/projects'), 401, 'old token still valid')
   })
 
@@ -998,7 +1010,7 @@ try {
     const c2 = makeClient()
     const { final } = await login(c2, OWNER.username, newPassword, () => totpCode(ownerTotpSecret), '198.51.100.52')
     eq(final.status, 200, final.text)
-    assert(c2.jar.has('hub_session'), 'new password login failed')
+    assert(c2.jar.has('hydra_session'), 'new password login failed')
   })
 
   // =========================================================
@@ -1162,6 +1174,135 @@ try {
     await db.query(`DELETE FROM login_attempts WHERE username = $1`, [MANAGED.username])
   })
 
+
+  // =========================================================
+  section('Vercel Blob target (mocked Blob store, same routes)')
+  // Restart the same build in blob mode. HYDRA_BLOB_MOCK_DIR swaps the
+  // Blob network hop for local files; token auth, pending rows, finalize
+  // validation, published-only downloads and counting are the real code.
+  await stopServer()
+  await fs.rm(BLOB_MOCK_DIR, { recursive: true, force: true })
+  startServer({ STORAGE_DRIVER: 'blob', HYDRA_BLOB_MOCK_DIR: BLOB_MOCK_DIR, MAX_ZIP_MB: '256' })
+  assert(await waitReady(), 'blob-mode server did not start: ' + serverLog.slice(-1000))
+
+  const blobOwner = makeClient()
+  {
+    const { final } = await login(blobOwner, OWNER.username, newPassword, () => totpCode(ownerTotpSecret), '198.51.100.70')
+    eq(final.status, 200, 'blob-mode owner login: ' + final.text)
+  }
+  const blobIntent = (overrides = {}) => JSON.stringify({
+    kind: 'version', downloadId: download.id, fileName: 'blob-release.zip',
+    fileSize: validZip().length, version: '9.9.9-blob', releaseDate: '2026-12-31', changelog: 'Blob path',
+    ...overrides,
+  })
+  const tokenBody = (pathname, clientPayload) => ({
+    type: 'blob.generate-client-token',
+    payload: { pathname, multipart: false, clientPayload },
+  })
+  const blobPath = (sub, ext) => `hydra/${sub}/${crypto.randomUUID()}.${ext}`
+
+  await test('Blob config reports blob driver and the 100 MB Vercel ZIP cap', async () => {
+    const res = await blobOwner.req('GET', '/api/admin/config')
+    eq(res.status, 200, res.text)
+    eq(res.data.storageDriver, 'blob')
+    eq(res.data.maxZipMb, 100, 'Vercel ZIP cap not enforced in config')
+  })
+
+  await test('Blob upload token rejects unauthenticated and CSRF-less requests', async () => {
+    const anon = makeClient()
+    const pathname = blobPath('downloads', 'zip')
+    assertError(await anon.req('POST', '/api/admin/blob-upload', { json: tokenBody(pathname, blobIntent()) }), 401, 'anon token')
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(pathname, blobIntent()), csrf: false }), 403, 'token without csrf')
+    const pending = (await db.query(`SELECT count(*) AS n FROM pending_uploads WHERE pathname = $1`, [pathname])).rows[0]
+    eq(Number(pending.n), 0, 'rejected token created a pending upload')
+  })
+
+  await test('Blob upload token rejects oversize ZIP and wrong pathname shape', async () => {
+    const big = blobIntent({ fileSize: 101 * 1024 * 1024 })
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(blobPath('downloads', 'zip'), big) }), 413, 'oversize zip token')
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody('hydra/downloads/../../evil.zip', blobIntent()) }), 400, 'traversal pathname')
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(blobPath('covers', 'zip'), blobIntent()) }), 400, 'kind/pathname mismatch')
+  })
+
+  let blobVersionId = ''
+  await test('Direct Blob ZIP upload finalizes as a private draft with SHA-256', async () => {
+    const pathname = blobPath('downloads', 'zip')
+    const token = await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(pathname, blobIntent()) })
+    eq(token.status, 200, token.text)
+    const put = await blobOwner.raw('PUT', `/api/admin/blob-upload?pathname=${encodeURIComponent(pathname)}`, { body: validZip() })
+    eq(put.status, 200, await put.text())
+    const fin = await blobOwner.req('POST', '/api/admin/blob-upload/finalize', { json: { pathname } })
+    eq(fin.status, 201, fin.text)
+    blobVersionId = fin.data.version.id
+    eq(fin.data.version.is_published, false, 'blob version must start as draft')
+    const expectedSha = crypto.createHash('sha256').update(validZip()).digest('hex')
+    eq(fin.data.version.sha256, expectedSha, 'blob finalize sha256 mismatch')
+    const pending = (await db.query(`SELECT count(*) AS n FROM pending_uploads WHERE pathname = $1`, [pathname])).rows[0]
+    eq(Number(pending.n), 0, 'pending upload not consumed by finalize')
+    // Replay is refused.
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload/finalize', { json: { pathname } }), 400, 'finalize replay')
+  })
+
+  await test('Unpublished Blob version is not downloadable; published one streams and counts', async () => {
+    const draft = await fetch(`${BASE}/api/download/${blobVersionId}`)
+    eq(draft.status, 404, 'draft blob version downloadable')
+    const patch = await blobOwner.req('PATCH', `/api/admin/versions/${blobVersionId}`, { json: { is_published: true } })
+    eq(patch.status, 200, patch.text)
+    const before = Number((await db.query(`SELECT download_count FROM download_versions WHERE id = $1`, [blobVersionId])).rows[0].download_count)
+    const dl = await fetch(`${BASE}/api/download/${blobVersionId}`)
+    eq(dl.status, 200, 'published blob version not downloadable')
+    const bytes = Buffer.from(await dl.arrayBuffer())
+    assert(bytes.equals(validZip()), 'blob download bytes differ from uploaded ZIP')
+    const after = Number((await db.query(`SELECT download_count FROM download_versions WHERE id = $1`, [blobVersionId])).rows[0].download_count)
+    eq(after, before + 1, 'download count not incremented on blob path')
+  })
+
+  await test('Finalize rejects a bad ZIP and deletes the stored object', async () => {
+    const pathname = blobPath('downloads', 'zip')
+    const intent = blobIntent({ version: '9.9.10-bad', fileSize: 64 })
+    eq((await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(pathname, intent) })).status, 200)
+    const put = await blobOwner.raw('PUT', `/api/admin/blob-upload?pathname=${encodeURIComponent(pathname)}`, { body: Buffer.alloc(64, 0x41) })
+    eq(put.status, 200)
+    const fin = await blobOwner.req('POST', '/api/admin/blob-upload/finalize', { json: { pathname } })
+    assertError(fin, 400, 'bad zip finalize')
+    const key = pathname.split('/').pop()
+    const files = await fs.readdir(path.join(BLOB_MOCK_DIR, 'downloads')).catch(() => [])
+    assert(!files.includes(key), 'invalid blob object was not deleted')
+    const row = (await db.query(`SELECT count(*) AS n FROM download_versions WHERE version = '9.9.10-bad'`)).rows[0]
+    eq(Number(row.n), 0, 'bad zip created a version row')
+  })
+
+  await test('Finalize rejects a fake image and accepts a real PNG cover via Blob', async () => {
+    const badPath = blobPath('covers', 'png')
+    const badIntent = JSON.stringify({ kind: 'cover', projectId: project.id, fileName: 'cover.png', fileSize: 64 })
+    eq((await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(badPath, badIntent) })).status, 200)
+    eq((await blobOwner.raw('PUT', `/api/admin/blob-upload?pathname=${encodeURIComponent(badPath)}`, { body: Buffer.alloc(64, 0x42) })).status, 200)
+    assertError(await blobOwner.req('POST', '/api/admin/blob-upload/finalize', { json: { pathname: badPath } }), 415, 'fake image finalize')
+
+    const goodPath = blobPath('covers', 'png')
+    const goodIntent = JSON.stringify({ kind: 'cover', projectId: project.id, fileName: 'cover.png', fileSize: pngBytes().length })
+    eq((await blobOwner.req('POST', '/api/admin/blob-upload', { json: tokenBody(goodPath, goodIntent) })).status, 200)
+    eq((await blobOwner.raw('PUT', `/api/admin/blob-upload?pathname=${encodeURIComponent(goodPath)}`, { body: pngBytes() })).status, 200)
+    const fin = await blobOwner.req('POST', '/api/admin/blob-upload/finalize', { json: { pathname: goodPath } })
+    eq(fin.status, 200, fin.text)
+    const media = await fetch(BASE + fin.data.cover_url)
+    eq(media.status, 200, 'blob cover not served by media route')
+    eq(media.headers.get('content-type'), 'image/png')
+  })
+
+  await test('Through-function upload routes are refused on the Blob target', async () => {
+    const res = await blobOwner.raw('POST', `/api/admin/downloads/${download.id}/versions?version=1.0.0&release_date=2026-12-31`, {
+      body: validZip(),
+      headers: { 'x-file-name': 'x.zip', 'content-type': 'application/zip' },
+    })
+    eq(res.status, 400, 'local upload route should refuse on blob target')
+  })
+
+  // Back to the local driver for the remaining sections.
+  await stopServer()
+  startServer()
+  assert(await waitReady(), 'local-mode server did not restart: ' + serverLog.slice(-1000))
+
   // =========================================================
   section('2FA management (last, because disabling locks the dashboard)')
   await test('2FA disable requires password and a valid code', async () => {
@@ -1188,7 +1329,7 @@ try {
     eq(home.status, 200)
     const page = await owner.req('GET', '/projects/prithvi')
     eq(page.status, 200)
-    assert(page.text.includes('V1.0.0'), 'published download missing on project page')
+    assert(page.text.includes('v1.0.0'), 'published download missing on project page')
     const dl = await fetch(`${BASE}/api/download/${version.id}`)
     eq(dl.status, 200, 'published download unavailable')
   })
@@ -1207,6 +1348,7 @@ try {
   await db.end().catch(() => {})
   await stopServer()
   await fs.rm(STORAGE_DIR, { recursive: true, force: true }).catch(() => {})
+  await fs.rm(BLOB_MOCK_DIR, { recursive: true, force: true }).catch(() => {})
 }
 
 console.log(`\n============================================================`)

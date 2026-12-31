@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import { getProjectBySlug, getProjectChangelogs } from '@/lib/queries'
+import { categoryLabel, projectAccentVar } from '@/lib/category'
 import { formatDate, type PublicProject } from '@/lib/types'
 import { CoverImage } from '@/components/site/CoverImage'
 import { StatusBadge } from '@/components/site/StatusBadge'
@@ -13,11 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   try {
     const project = await getProjectBySlug(slug)
-    if (project) return { title: `${project.name} — Project Hub`, description: project.short_description }
+    if (project) return { title: `${project.name}, HYDRA`, description: project.short_description }
   } catch {
     /* fall through */
   }
-  return { title: 'Project — Project Hub' }
+  return { title: 'Project, HYDRA' }
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,184 +35,184 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!project) notFound()
 
   const latestDownload = project.downloads[0]?.versions[0]
+  const accent = projectAccentVar(project.slug)
 
   return (
-    <>
-      <section className="border-b-2 border-[var(--fg)]">
-        <div className="shell pt-8 pb-10">
-          <nav aria-label="Breadcrumb" className="font-mono-ui text-[10px] text-[var(--muted)]">
-            <Link href="/" className="hover:text-[var(--fg)]">HOME</Link>
-            <span className="mx-2">/</span>
-            <Link href="/#projects" className="hover:text-[var(--fg)]">PROJECTS</Link>
-            <span className="mx-2">/</span>
-            <span className="text-[var(--fg)]">{project.name}</span>
-          </nav>
+    <div className="shell py-7 grid gap-6">
+      <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)]">
+        <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
+        <span className="mx-2" aria-hidden>/</span>
+        <Link href="/projects" className="hover:text-[var(--accent)]">Projects</Link>
+        <span className="mx-2" aria-hidden>/</span>
+        <span className="text-[var(--fg)] font-semibold">{project.name}</span>
+      </nav>
 
-          <div className="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
-            <div>
-              <StatusBadge status={project.status} />
-              <h1 className="macro text-[clamp(2.4rem,7vw,5.8rem)] mt-4 break-words">{project.name}</h1>
-              <p className="mt-5 text-[var(--muted)] max-w-[56ch] text-[1.05rem] leading-relaxed">{project.short_description}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                {latestDownload ? (
-                  <a href={`/api/download/${latestDownload.id}`} className="btn btn-accent">
-                    ↓ Download latest ({latestDownload.version})
-                  </a>
-                ) : (
-                  <span className="btn btn-ghost btn-disabled" aria-disabled="true">No public download yet</span>
-                )}
-                <Link href="#downloads" className="btn">Downloads & install</Link>
-              </div>
+      {/* Header panel: cover art, status, download */}
+      <section
+        className="panel reveal !p-0 overflow-hidden grid lg:grid-cols-[1.15fr_1fr]"
+        style={{ '--card-accent': accent } as CSSProperties}
+      >
+        <div className="card-cover relative aspect-[16/8.5] lg:aspect-auto lg:min-h-[340px] bg-[var(--panel-2)]">
+          <CoverImage src={project.cover_url} alt={`${project.name} cover art`} priority />
+        </div>
+        <div className="p-6 md:p-8 flex flex-col gap-4">
+          <div className="flex flex-wrap gap-1.5">
+            <span className="tag" style={{ color: accent, borderColor: accent }}>
+              {categoryLabel(project)}
+            </span>
+            <StatusBadge status={project.status} />
+            {latestDownload ? <span className="tag">v{latestDownload.version}</span> : null}
+          </div>
+          <h1 className="heading text-[clamp(2rem,4.5vw,2.9rem)] break-words">{project.name}</h1>
+          <p className="text-[var(--muted)] leading-relaxed">{project.short_description}</p>
+          <dl className="border-t border-[var(--line)]">
+            <div className="flex justify-between gap-4 py-2.5 border-b border-[var(--line)] text-sm">
+              <dt className="text-[var(--muted)]">Status</dt>
+              <dd className="font-semibold"><StatusBadge status={project.status} /></dd>
             </div>
-            <div className="border aspect-[16/10] bg-[var(--panel-2)] overflow-hidden">
-              <CoverImage src={project.cover_url} alt={`${project.name} cover`} priority />
+            <div className="flex justify-between gap-4 py-2.5 border-b border-[var(--line)] text-sm">
+              <dt className="text-[var(--muted)]">Version info</dt>
+              <dd className="font-semibold text-right">{project.version_info || 'Not specified'}</dd>
             </div>
+            <div className="flex justify-between gap-4 py-2.5 border-b border-[var(--line)] text-sm">
+              <dt className="text-[var(--muted)]">Public downloads</dt>
+              <dd className="font-semibold">
+                {project.downloads.length > 0 ? `${project.downloads.length} available` : 'None published yet'}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-3 mt-auto">
+            {latestDownload ? (
+              <a href={`/api/download/${latestDownload.id}`} className="btn btn-accent">
+                Download latest (v{latestDownload.version})
+              </a>
+            ) : (
+              <span className="btn btn-ghost btn-disabled" aria-disabled="true">
+                No public download yet
+              </span>
+            )}
+            <Link href="#downloads" className="btn">Downloads and install</Link>
           </div>
         </div>
       </section>
 
-      <section className="border-b border-[var(--line)]">
-        <div className="shell py-10 grid lg:grid-cols-[1fr_1.6fr] gap-10">
-          <div>
-            <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ PROJECT DATA ]</p>
-            <dl className="mt-5 border border-[var(--line)] divide-y divide-[var(--line)]">
-              <div className="p-3">
-                <dt className="font-mono-ui text-[9px] text-[var(--muted)]">STATUS</dt>
-                <dd className="mt-1"><StatusBadge status={project.status} /></dd>
-              </div>
-              <div className="p-3">
-                <dt className="font-mono-ui text-[9px] text-[var(--muted)]">VERSION INFO</dt>
-                <dd className="text-sm mt-1">{project.version_info || 'Not specified'}</dd>
-              </div>
-              <div className="p-3">
-                <dt className="font-mono-ui text-[9px] text-[var(--muted)]">TECHNOLOGY</dt>
-                <dd className="mt-2 flex flex-wrap gap-1.5">
-                  {project.tech_stack.length > 0 ? project.tech_stack.map((t) => (
-                    <span key={t} className="font-mono-ui text-[10px] px-2 py-0.5 border border-[var(--line-strong)] text-[var(--muted)]">{t}</span>
-                  )) : <span className="text-sm text-[var(--muted)]">Not specified</span>}
-                </dd>
-              </div>
-              <div className="p-3">
-                <dt className="font-mono-ui text-[9px] text-[var(--muted)]">PUBLIC DOWNLOADS</dt>
-                <dd className="text-sm mt-1">{project.downloads.length > 0 ? `${project.downloads.length} available` : 'None published yet'}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="space-y-10">
-            <div>
-              <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ DESCRIPTION ]</p>
-              <h2 className="macro text-[clamp(1.6rem,3vw,2.4rem)] mt-2 mb-4">About this project</h2>
-              <p className="prose-plain text-[1.02rem] !text-[var(--fg)]">
-                {project.description || project.short_description}
-              </p>
-            </div>
-
+      <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6 items-start">
+        <div className="grid gap-6">
+          <section className="panel">
+            <p className="eyebrow">About</p>
+            <h2 className="heading text-[clamp(1.5rem,3vw,2rem)] mb-4">About this project</h2>
+            <p className="prose-plain text-[1.02rem]">
+              {project.description || project.short_description}
+            </p>
             {project.features.length > 0 ? (
-              <div>
-                <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ FEATURES ]</p>
-                <h2 className="macro text-[clamp(1.6rem,3vw,2.4rem)] mt-2 mb-4">Feature scope</h2>
-                <ul className="grid sm:grid-cols-2 gap-px bg-[var(--line)] border border-[var(--line)]">
+              <>
+                <h3 className="heading text-lg mt-8 mb-3">Feature scope</h3>
+                <ul className="grid sm:grid-cols-2 gap-3">
                   {project.features.map((f, i) => (
-                    <li key={i} className="bg-[var(--bg)] p-3.5 text-sm flex gap-3">
-                      <span className="font-mono-ui text-[10px] text-[var(--accent)] mt-1 shrink-0">{String(i + 1).padStart(2, '0')}</span>
-                      <span>{f}</span>
+                    <li key={i} className="border border-[var(--line)] rounded bg-[var(--panel-2)] p-3.5 text-sm">
+                      {f}
                     </li>
                   ))}
                 </ul>
-                <p className="font-mono-ui text-[10px] text-[var(--muted)] mt-3">
+                <p className="text-sm text-[var(--muted)] mt-3">
                   {project.status === 'released'
-                    ? 'STATUS: RELEASED — FEATURES LISTED ARE SHIPPED.'
-                    : 'FEATURES LIST THE INTENDED SCOPE. THIS PROJECT IS NOT RELEASED YET.'}
+                    ? 'This project is released. The features listed are shipped.'
+                    : 'Features list the intended scope. This project is not released yet.'}
                 </p>
-              </div>
+              </>
             ) : null}
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* SCREENSHOTS */}
-      <section className="border-b border-[var(--line)]" id="screenshots">
-        <div className="shell py-10">
-          <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ SCREENSHOTS ]</p>
-          <h2 className="macro text-[clamp(1.6rem,3vw,2.4rem)] mt-2 mb-6">Screens</h2>
-          {project.screenshots.length === 0 ? (
-            <p className="font-mono-ui text-[11px] text-[var(--muted)]">NO SCREENSHOTS PUBLISHED YET.</p>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {project.screenshots.map((s) => (
-                <figure key={s.id} className="border border-[var(--line-strong)] bg-[var(--panel)]">
-                  <div className="aspect-[16/10] overflow-hidden bg-[var(--panel-2)]">
-                    <CoverImage src={s.image_url} alt={s.caption || `${project.name} screenshot`} />
-                  </div>
-                  {s.caption ? (
-                    <figcaption className="px-3 py-2 font-mono-ui text-[10px] text-[var(--muted)]">{s.caption}</figcaption>
-                  ) : null}
-                </figure>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+          <section className="panel" id="screenshots">
+            <p className="eyebrow">Gallery</p>
+            <h2 className="heading text-[clamp(1.5rem,3vw,2rem)] mb-5">Screenshots</h2>
+            {project.screenshots.length === 0 ? (
+              <p className="text-[var(--muted)]">No screenshots published yet. Only real uploads are shown here.</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {project.screenshots.map((s) => (
+                  <figure key={s.id} className="border border-[var(--line)] rounded-md bg-[var(--panel-2)] overflow-hidden">
+                    <div className="aspect-[16/10] overflow-hidden">
+                      <CoverImage src={s.image_url} alt={s.caption || `${project.name} screenshot`} />
+                    </div>
+                    {s.caption ? (
+                      <figcaption className="px-3 py-2 text-sm text-[var(--muted)]">{s.caption}</figcaption>
+                    ) : null}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </section>
 
-      {/* DOWNLOADS + INSTALL */}
-      <section className="border-b border-[var(--line)]" id="downloads">
-        <div className="shell py-10">
-          <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ DOWNLOADS ]</p>
-          <h2 className="macro text-[clamp(1.6rem,3vw,2.4rem)] mt-2 mb-6">Download & install</h2>
-          {project.downloads.length === 0 ? (
-            <div className="border border-[var(--line-strong)] bg-[var(--panel)] p-6">
-              <p className="font-mono-ui text-[11px] text-[var(--accent)]">[ NO PUBLIC DOWNLOAD ]</p>
-              <p className="text-sm text-[var(--muted)] mt-2 max-w-[64ch]">
-                No build has been published for this project yet. When a version is published, its file, size, release date, changelog and installation steps appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-5 lg:grid-cols-2">
-              {project.downloads.map((d) => (
-                <DownloadCard key={d.id} download={d} />
-              ))}
-            </div>
-          )}
-
-          <div className="mt-10">
-            <p className="label">General installation instructions</p>
-            <div className="border border-[var(--line)] bg-[var(--panel)] p-5">
-              <p className="prose-plain text-sm">
-                {project.install_instructions || 'No installation instructions are published yet.'}
-              </p>
-            </div>
-          </div>
+          <section className="panel" id="changelog">
+            <p className="eyebrow">Changelog</p>
+            <h2 className="heading text-[clamp(1.5rem,3vw,2rem)] mb-5">Project changelog</h2>
+            {changelogs.length === 0 ? (
+              <p className="text-[var(--muted)]">No changelog entries for this project yet.</p>
+            ) : (
+              <ol className="divide-y divide-[var(--line)]">
+                {changelogs.map((c) => (
+                  <li key={c.id} className="py-4">
+                    <div className="flex flex-wrap items-baseline gap-x-4">
+                      <time dateTime={c.released_at} className="font-mono text-sm text-[var(--muted)]">
+                        {formatDate(c.released_at)}
+                      </time>
+                      {c.version ? (
+                        <span className="font-mono text-sm font-semibold text-[var(--accent)]">v{c.version}</span>
+                      ) : null}
+                    </div>
+                    <h3 className="heading text-lg mt-1.5">{c.title}</h3>
+                    {c.body ? <p className="prose-plain text-sm mt-1.5">{c.body}</p> : null}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
         </div>
-      </section>
 
-      {/* CHANGELOG */}
-      <section className="py-10">
-        <div className="shell">
-          <p className="font-mono-ui text-[10px] text-[var(--accent)]">[ CHANGELOG ]</p>
-          <h2 className="macro text-[clamp(1.6rem,3vw,2.4rem)] mt-2 mb-6">Project changelog</h2>
-          {changelogs.length === 0 ? (
-            <p className="font-mono-ui text-[11px] text-[var(--muted)]">NO CHANGELOG ENTRIES FOR THIS PROJECT.</p>
-          ) : (
-            <ol className="border-l-2 border-[var(--line-strong)] ml-1">
-              {changelogs.map((c) => (
-                <li key={c.id} className="relative pl-6 pb-7 last:pb-0">
-                  <span className="absolute -left-[7px] top-1.5 w-3 h-3 bg-[var(--accent)]" aria-hidden />
-                  <div className="flex flex-wrap items-center gap-x-3 font-mono-ui text-[10px] text-[var(--muted)]">
-                    <time dateTime={c.released_at}>{formatDate(c.released_at)}</time>
-                    {c.version ? <span className="text-[var(--fg)]">V{c.version}</span> : null}
-                  </div>
-                  <h3 className="text-lg font-bold mt-1.5 tracking-tight">{c.title}</h3>
-                  {c.body ? <p className="prose-plain text-sm mt-1.5">{c.body}</p> : null}
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className="mt-10">
-            <Link href="/#projects" className="btn btn-ghost">← All projects</Link>
-          </div>
+        <div className="grid gap-6">
+          <section className="panel">
+            <p className="eyebrow">Details</p>
+            <h2 className="heading text-xl mb-4">Technology</h2>
+            {project.tech_stack.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {project.tech_stack.map((t) => (
+                  <span key={t} className="tag">{t}</span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[var(--muted)] text-sm">Not specified yet.</p>
+            )}
+            <h3 className="heading text-lg mt-7 mb-2">Installation</h3>
+            <p className="prose-plain text-sm">
+              {project.install_instructions || 'No installation instructions are published yet.'}
+            </p>
+          </section>
+
+          <section className="panel" id="downloads">
+            <p className="eyebrow">Downloads</p>
+            <h2 className="heading text-xl mb-4">Download and install</h2>
+            {project.downloads.length === 0 ? (
+              <>
+                <p className="font-semibold">No public download yet</p>
+                <p className="text-sm text-[var(--muted)] mt-2">
+                  No build has been published for this project. When a version
+                  is published, its file, size, release date, checksum,
+                  changelog and installation steps appear here.
+                </p>
+              </>
+            ) : (
+              <div className="grid gap-5">
+                {project.downloads.map((d) => (
+                  <DownloadCard key={d.id} download={d} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <Link href="/projects" className="btn btn-ghost justify-self-start">← All projects</Link>
         </div>
-      </section>
-    </>
+      </div>
+    </div>
   )
 }

@@ -1,28 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="PRITHVI placeholder cover">
-  <rect width="1200" height="750" fill="#0A0A0A"/>
-  <g stroke="#1F1F1F" stroke-width="1">
-    <path d="M0 150H1200M0 300H1200M0 450H1200M0 600H1200M200 0V750M400 0V750M600 0V750M800 0V750M1000 0V750"/>
-  </g>
-  <g fill="#EAEAEA" font-family="Arial Black, Impact, sans-serif" font-weight="900" letter-spacing="-6">
-    <text x="64" y="430" font-size="250">PRITH</text>
-    <text x="64" y="660" font-size="250">VI</text>
-  </g>
-  <rect x="64" y="64" width="118" height="34" fill="#E61919"/>
-  <text x="78" y="87" fill="#0A0A0A" font-family="Courier New, monospace" font-size="18" font-weight="700">AI / 001</text>
-  <g fill="#EAEAEA" font-family="Courier New, monospace" font-size="18" letter-spacing="3">
-    <text x="800" y="100">PERSONAL AI ASSISTANT</text>
-    <text x="800" y="130">STATUS: IN DEVELOPMENT</text>
-  </g>
-  <circle cx="1030" cy="330" r="130" fill="none" stroke="#EAEAEA" stroke-width="2"/>
-  <circle cx="1030" cy="330" r="86" fill="none" stroke="#E61919" stroke-width="2"/>
-  <circle cx="1030" cy="330" r="14" fill="#E61919"/>
-  <path d="M1030 160V500M860 330H1200" stroke="#EAEAEA" stroke-width="1" stroke-dasharray="4 6"/>
-  <g fill="#0A0A0A">
-    <rect x="800" y="600" width="6" height="80" fill="#EAEAEA"/><rect x="822" y="600" width="3" height="80" fill="#EAEAEA"/>
-    <rect x="842" y="600" width="10" height="80" fill="#EAEAEA"/><rect x="872" y="600" width="4" height="80" fill="#E61919"/>
-    <rect x="892" y="600" width="3" height="80" fill="#EAEAEA"/><rect x="912" y="600" width="8" height="80" fill="#EAEAEA"/>
-    <rect x="938" y="600" width="3" height="80" fill="#EAEAEA"/><rect x="958" y="600" width="12" height="80" fill="#EAEAEA"/>
-  </g>
-  <text x="64" y="712" fill="#8A8A8A" font-family="Courier New, monospace" font-size="16" letter-spacing="4">PLACEHOLDER ARTWORK / REPLACE IN ADMIN</text>
-  <text x="1200" y="720" text-anchor="end" fill="#EAEAEA" font-family="Courier New, monospace" font-size="16" letter-spacing="4">REV 0.1 / PRE-RELEASE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-label="Layered terracotta terrain under a round sun">
+  <rect width="640" height="340" fill="#1d130c"/>
+  <circle cx="470" cy="92" r="46" fill="#e08a54"/>
+  <polygon points="0,340 0,210 180,150 360,215 640,140 640,340" fill="#5a3420"/>
+  <polygon points="0,340 0,265 220,205 430,270 640,215 640,340" fill="#7a4526"/>
+  <polygon points="0,340 0,305 260,255 480,305 640,275 640,340" fill="#a05a30"/>
+  <polyline points="0,210 180,150 360,215 640,140" fill="none" stroke="#f0a832" stroke-width="3"/>
 </svg>

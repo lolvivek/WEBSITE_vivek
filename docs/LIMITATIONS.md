@@ -4,9 +4,22 @@ This list says what is not built, not tested, or limited on purpose.
 
 ## Deployment
 
+- The Vercel target has not run on a live Vercel account or Neon database.
+  Token issue, finalize validation, published-only Blob downloads, counting
+  and media streaming are covered by tests against a mocked Blob store
+  (`HYDRA_BLOB_MOCK_DIR`, test-only). First real deploy should upload one
+  small ZIP and one cover and download them back before trusting it.
+- Vercel Hobby limits apply: non-commercial use only, Blob 1 GB stored and
+  10 GB transfer per month, functions up to 300 seconds. ZIP uploads cap at
+  100 MB on Vercel (256 MB on Oracle) because finalize validation streams
+  the stored archive back through a function. See docs/VERCEL.md.
+- Expired pending Blob uploads are cleaned up when the next upload token is
+  issued. An upload abandoned forever can leave one orphan object in the
+  Blob store until then; it is private and never downloadable.
+
 - The stack is **not deployed** and has not been run in Docker. Docker is not
   installed on the build machine. `docker compose build/up`, Caddy with Let's
-  Encrypt, the ARM64 build on Ampere A1 and the `hub_app` database role are
+  Encrypt, the ARM64 build on Ampere A1 and the `hydra_app` database role are
   prepared but unverified. Check them on the Oracle VM.
 - The backup scripts passed only a `bash -n` syntax check. Test one backup and
   one restore on the VM before you rely on them.

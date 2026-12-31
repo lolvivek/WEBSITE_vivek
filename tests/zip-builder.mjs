@@ -82,7 +82,7 @@ export function buildZip(entries) {
 
 export function validZip() {
   return buildZip([
-    { name: 'readme.txt', data: 'Project Hub test archive\n' },
+    { name: 'readme.txt', data: 'HYDRA test archive\n' },
     { name: 'mods/example/config.json', data: JSON.stringify({ enabled: true }) },
   ])
 }

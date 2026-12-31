@@ -1,114 +1,87 @@
-// Seeds initial projects, homepage content and a changelog entry.
+// Seeds initial HYDRA projects, homepage content and changelog entries.
 // Idempotent: existing rows are left untouched.
+// Honesty rule: no invented versions, stats, downloads or finished features.
+// Anything not released says so, and feature lists describe intended scope.
 import pg from 'pg'
 import 'dotenv/config'
 
 export const DEFAULT_SETTINGS = {
-  site_title: 'PROJECT HUB',
-  owner_name: 'INDEPENDENT DEVELOPER',
-  hero_kicker: 'PROJECT ARCHIVE / REV 1.0',
-  hero_title: 'SOFTWARE BUILT BY HAND.',
-  hero_subtitle: 'A personal archive of AI tools, cloud interfaces and game systems. Each project is listed with its real status. Unfinished work is marked as unfinished.',
-  about_title: 'ABOUT',
-  about_body: 'I am an independent developer. I build AI assistants, developer tools and game modifications. This hub is the single place where I publish project notes, versions and downloads.\n\nEvery project page shows the current status. Download links appear only after a build is published.',
-  contact_title: 'CONTACT',
-  contact_body: 'For questions, bug reports or collaboration, send an email. Replies usually take a few days.',
-  contact_email: 'hello@example.com',
+  site_title: 'HYDRA',
+  owner_name: 'Vivek',
+  hero_kicker: 'HYDRA project hub',
+  hero_title: 'Every project. One catalogue.',
+  hero_subtitle: 'PRITHVI, OmniVault, the E-book Generator and Minecraft mods and modpacks, listed in one place with honest status, real downloads and a changelog for every release.',
+  about_title: 'About HYDRA',
+  about_body: 'HYDRA is where Vivek publishes his projects: apps, tools, e-book work and Minecraft mods. Every project has one permanent page with its current status. Download links appear only after a build is published.',
+  contact_title: 'Contact',
+  contact_body: 'For questions or bug reports, open an issue on the project repository on GitHub. That keeps the report next to the code it is about.',
+  contact_email: '',
   contact_links: [],
-  footer_note: 'Built and maintained by one developer.',
+  footer_note: 'Projects, mods and tools in one place.',
 }
 
 const PROJECTS = [
   {
     slug: 'prithvi',
     name: 'PRITHVI',
-    short_description: 'Personal AI assistant. Natural conversation, task tracking and local tool access.',
-    description: 'PRITHVI is a personal AI assistant designed to run around daily work: answering questions, keeping track of tasks and calling local tools.\n\nThe assistant is under active development. Core conversation and task features are being built first. No public build is available yet.',
+    short_description: 'A HYDRA project currently in development.',
+    description: 'PRITHVI is in development. This page is its permanent home on HYDRA: when the first release is ready, the download, version history and changelog will appear here.\n\nThere is no public build yet, and no release date is being promised.',
     status: 'in_progress',
-    tech_stack: ['Python', 'LLM APIs', 'SQLite'],
-    features: ['Conversational assistant loop', 'Task and reminder tracking', 'Local tool calling'],
+    tech_stack: [],
+    features: [],
     cover_url: '/seed/covers/prithvi.svg',
     featured: true,
-    version_info: 'Pre-release. No public version yet.',
+    version_info: 'In development. No public version yet.',
     install_instructions: 'No installable build is published yet. Setup steps will be added with the first release.',
     sort_order: 1,
   },
   {
     slug: 'omnivault',
     name: 'OmniVault',
-    short_description: 'One interface for AI models and cloud storage.',
-    description: 'OmniVault is an interface that brings AI models and cloud file storage into one workspace. The goal is a single place to ask questions, organise files and move data between services.\n\nThe project is in progress. Interface work is ongoing and no public build is available yet.',
+    short_description: 'One workspace for Google Drive, Dropbox and OneDrive in a single explorer, plus an assistant that works across them.',
+    description: 'OmniVault puts Google Drive, Dropbox and OneDrive into a single explorer, with an assistant that can work across all of them. It is self-hosted, so files stay in your own cloud accounts instead of moving to a new service.\n\nThe project is in development and the source is public on GitHub. There is no packaged download on HYDRA yet.',
     status: 'in_progress',
-    tech_stack: ['TypeScript', 'Next.js', 'PostgreSQL'],
-    features: ['Unified file browser for cloud providers', 'AI chat side panel', 'Provider connection manager'],
+    tech_stack: ['TypeScript'],
+    features: ['Single explorer for Google Drive, Dropbox and OneDrive', 'Assistant that works across connected storage', 'Self-hosted, files stay in your own accounts'],
     cover_url: '/seed/covers/omnivault.svg',
     featured: true,
-    version_info: 'Pre-release. No public version yet.',
-    install_instructions: 'No installable build is published yet. Setup steps will be added with the first release.',
+    version_info: 'In development. No public version yet.',
+    install_instructions: 'No packaged build is published on HYDRA yet. See the public source repository for current setup notes.',
     sort_order: 2,
   },
   {
     slug: 'ebook-generator',
     name: 'E-book Generator',
-    short_description: 'AI-powered application that turns an outline into a formatted e-book.',
-    description: 'E-book Generator is an AI-powered application for creating e-books from an outline. It drafts chapters, keeps a consistent structure and exports a formatted document.\n\nThe project is at the concept and prototyping stage. Features listed here describe the intended scope, not completed work.',
+    short_description: 'A HYDRA project currently in development.',
+    description: 'The E-book Generator is in development. This page is its permanent home on HYDRA: when the first release is ready, the download, version history and changelog will appear here.\n\nThere is no public build yet, and no release date is being promised.',
     status: 'concept',
-    tech_stack: ['Python', 'LLM APIs', 'EPUB'],
-    features: ['Outline to chapter drafting', 'Chapter editor', 'EPUB export'],
+    tech_stack: [],
+    features: [],
     cover_url: '/seed/covers/ebook-generator.svg',
-    featured: false,
-    version_info: 'Concept stage. No public version yet.',
+    featured: true,
+    version_info: 'In development. No public version yet.',
     install_instructions: 'No installable build is published yet. Setup steps will be added with the first release.',
     sort_order: 3,
   },
   {
     slug: 'minecraft-forge-modpack',
-    name: 'Custom Minecraft Forge Modpack',
-    short_description: 'Minecraft 1.20.1 modpack with custom powers, monsters, weapons and animations.',
-    description: 'A custom Minecraft Forge modpack for Minecraft 1.20.1. It adds new powers, monsters, weapons and custom animations.\n\nThe modpack is in development. The pack and its custom content are not released yet. Download files will appear here after the first build passes testing.',
+    name: 'Minecraft Mods and Modpacks',
+    short_description: 'Minecraft Forge mods and a planned modpack, listed with honest release status.',
+    description: 'HYDRA Minecraft work: Forge mods and a planned modpack. This entry covers the modpack side, which is still in development.\n\nNothing here is downloadable until a build is published on this page with its version, checksum and install steps.',
     status: 'in_progress',
-    tech_stack: ['Minecraft 1.20.1', 'Forge', 'Java', 'GeckoLib'],
-    features: ['Custom player powers', 'New monsters and bosses', 'Custom weapons', 'Custom animations'],
+    tech_stack: ['Minecraft 1.20.1', 'Forge'],
+    features: [],
     cover_url: '/seed/covers/minecraft-forge-modpack.svg',
     featured: true,
-    version_info: 'In development for Minecraft 1.20.1 (Forge). No public version yet.',
-    install_instructions: 'No installable build is published yet. Installation steps for the Forge 1.20.1 modpack will be added with the first release.',
+    version_info: 'In development. No public version yet.',
+    install_instructions: 'No installable build is published yet. Installation steps will be added with the first release.',
     sort_order: 4,
   },
 ]
 
-const CHANGELOGS = [
-  {
-    project_slug: null,
-    version: '1.0.0',
-    title: 'Project Hub is live',
-    body: 'Initial release of the project hub.\nProjects, downloads, changelogs and the private admin dashboard are available.',
-  },
-  {
-    project_slug: 'prithvi',
-    version: '0.1.0',
-    title: 'PRITHVI project page published',
-    body: 'Project entry created. Development is in progress. No public build yet.',
-  },
-  {
-    project_slug: 'omnivault',
-    version: '0.1.0',
-    title: 'OmniVault project page published',
-    body: 'Project entry created. Interface development is in progress. No public build yet.',
-  },
-  {
-    project_slug: 'ebook-generator',
-    version: '0.1.0',
-    title: 'E-book Generator project page published',
-    body: 'Concept entry created. Prototype work not started in public. No public build yet.',
-  },
-  {
-    project_slug: 'minecraft-forge-modpack',
-    version: '0.1.0',
-    title: 'Forge modpack project page published',
-    body: 'Project entry created for Minecraft 1.20.1. Pack development is in progress. No public build yet.',
-  },
-]
+// No seeded changelog entries: a changelog entry claims a release happened.
+// Entries are added through the admin dashboard when something actually ships.
+const CHANGELOGS = []
 
 export async function seed(databaseUrl) {
   const url = databaseUrl || process.env.DATABASE_URL

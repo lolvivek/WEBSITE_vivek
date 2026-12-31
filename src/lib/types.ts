@@ -3,11 +3,11 @@ export type ProjectStatus = 'concept' | 'in_progress' | 'beta' | 'released' | 'a
 export const PROJECT_STATUSES: ProjectStatus[] = ['concept', 'in_progress', 'beta', 'released', 'archived']
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
-  concept: 'CONCEPT',
-  in_progress: 'IN DEVELOPMENT',
-  beta: 'BETA',
-  released: 'RELEASED',
-  archived: 'ARCHIVED',
+  concept: 'Concept',
+  in_progress: 'In development',
+  beta: 'Beta',
+  released: 'Released',
+  archived: 'Archived',
 }
 
 export interface Screenshot {
@@ -113,19 +113,20 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  site_title: 'PROJECT HUB',
-  owner_name: 'INDEPENDENT DEVELOPER',
-  hero_kicker: 'PROJECT ARCHIVE / REV 1.0',
-  hero_title: 'SOFTWARE BUILT BY HAND.',
+  site_title: 'HYDRA',
+  owner_name: 'Vivek',
+  hero_kicker: 'HYDRA project hub',
+  hero_title: 'Every project. One catalogue.',
   hero_subtitle:
-    'A personal archive of AI tools, cloud interfaces and game systems. Each project is listed with its real status. Unfinished work is marked as unfinished.',
-  about_title: 'ABOUT',
+    'PRITHVI, OmniVault, the E-book Generator and Minecraft mods and modpacks, listed in one place with honest status, real downloads and a changelog for every release.',
+  about_title: 'About HYDRA',
   about_body:
-    'I am an independent developer. I build AI assistants, developer tools and game modifications. This hub is the single place where I publish project notes, versions and downloads.\n\nEvery project page shows the current status. Download links appear only after a build is published.',
-  contact_title: 'CONTACT',
-  contact_body: 'For questions, bug reports or collaboration, send an email. Replies usually take a few days.',
-  contact_email: 'hello@example.com',
-  footer_note: 'Built and maintained by one developer.',
+    'HYDRA is where Vivek publishes his projects: apps, tools, e-book work and Minecraft mods. Every project has one permanent page with its current status. Download links appear only after a build is published.',
+  contact_title: 'Contact',
+  contact_body:
+    'For questions or bug reports, open an issue on the project repository on GitHub. That keeps the report next to the code it is about.',
+  contact_email: '',
+  footer_note: 'Projects, mods and tools in one place.',
 }
 
 export function formatBytes(bytes: number): string {

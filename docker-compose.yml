@@ -1,4 +1,4 @@
-# Project Hub production stack for Oracle Cloud VM.
+# HYDRA production stack for Oracle Cloud VM.
 # Services: Caddy (HTTPS reverse proxy) -> app (Next.js) -> db (PostgreSQL).
 # Data lives in host directories under ./data so it survives container rebuilds
 # and is easy to back up. Only Caddy publishes ports (80/443); the database is
@@ -9,16 +9,16 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: hub_owner
+      POSTGRES_USER: hydra_owner
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: hub
-      APP_DB_USER: ${APP_DB_USER:-hub_app}
+      POSTGRES_DB: hydra
+      APP_DB_USER: ${APP_DB_USER:-hydra_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
     volumes:
       - ./data/pgdata:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hub_owner -d hub"]
+      test: ["CMD-SHELL", "pg_isready -U hydra_owner -d hub"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -30,7 +30,7 @@ services:
       target: migrate
     command: ["node", "scripts/migrate.mjs"]
     environment:
-      DATABASE_URL: postgresql://hub_owner:${POSTGRES_PASSWORD}@db:5432/hub
+      DATABASE_URL: postgresql://hydra_owner:${POSTGRES_PASSWORD}@db:5432/hub
     depends_on:
       db:
         condition: service_healthy
@@ -44,7 +44,8 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${APP_DB_USER:-hub_app}:${APP_DB_PASSWORD}@db:5432/hub
+      DATABASE_URL: postgresql://${APP_DB_USER:-hydra_app}:${APP_DB_PASSWORD}@db:5432/hub
+      STORAGE_DRIVER: local
       STORAGE_DIR: /data/storage
       COOKIE_SECURE: "true"
     volumes:

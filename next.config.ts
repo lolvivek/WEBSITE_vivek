@@ -2,7 +2,9 @@ import path from 'node:path'
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
+  // Standalone output is for the Oracle/Docker image. Vercel builds and
+  // runs the app itself, so standalone must be off there.
+  output: process.env.VERCEL ? undefined : 'standalone',
   outputFileTracingRoot: path.resolve(__dirname),
   poweredByHeader: false,
   serverExternalPackages: ['@node-rs/argon2', 'pg'],

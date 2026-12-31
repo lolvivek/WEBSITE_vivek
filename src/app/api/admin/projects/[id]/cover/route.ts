@@ -2,7 +2,7 @@ import { ApiError, clientIp, json, route } from '@/lib/api'
 import { assertCsrf, requireAuth } from '@/lib/auth'
 import { writeAudit } from '@/lib/audit'
 import { query, queryOne } from '@/lib/db'
-import { maxImageBytes } from '@/lib/env'
+import { maxImageBytes, storageDriver } from '@/lib/env'
 import { deleteStorageFile, detectImageType, keyFromMediaUrl, mediaUrl, randomStorageKey, saveBuffer } from '@/lib/storage'
 
 export const dynamic = 'force-dynamic'
@@ -12,6 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const POST = route(async (req, ctx: { params: Promise<{ id: string }> }) => {
   const auth = await requireAuth('projects.write')
   assertCsrf(req, auth)
+  if (storageDriver() === 'blob') throw new ApiError(400, 'This deployment uses direct uploads. Reload the dashboard and try again.')
   const { id } = await ctx.params
   if (!UUID.test(id)) throw new ApiError(400, 'Invalid project id')
   const project = await queryOne<{ id: string; cover_url: string | null }>(`SELECT id, cover_url FROM projects WHERE id = $1`, [id])

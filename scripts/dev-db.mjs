@@ -30,7 +30,7 @@ export async function startDevDb(options = {}) {
   }
   await pg.start()
   try {
-    await pg.createDatabase('project_hub')
+    await pg.createDatabase('hydra')
   } catch {
     // Database already exists.
   }
@@ -40,7 +40,7 @@ export async function startDevDb(options = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const pg = await startDevDb()
   console.log(`Local PostgreSQL running on 127.0.0.1:${port}`)
-  console.log(`DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:${port}/project_hub`)
+  console.log(`DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:${port}/hydra`)
   const stop = async () => { await pg.stop(); process.exit(0) }
   process.on('SIGINT', stop)
   process.on('SIGTERM', stop)

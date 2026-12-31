@@ -5,7 +5,7 @@ import { ApiError, clientIp, json, route } from '@/lib/api'
 import { assertCsrf, requireAuth } from '@/lib/auth'
 import { writeAudit } from '@/lib/audit'
 import { query, queryOne } from '@/lib/db'
-import { maxZipBytes } from '@/lib/env'
+import { effectiveMaxZipBytes, storageDriver } from '@/lib/env'
 import { ensureStorageDirs, randomStorageKey, sanitizeFilename, storageRoot, subdirPath } from '@/lib/storage'
 import { firstIssue, versionMetaSchema } from '@/lib/validation'
 import { validateZipFile } from '@/lib/zip'
@@ -17,6 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const POST = route(async (req, ctx: { params: Promise<{ id: string }> }) => {
   const auth = await requireAuth('downloads.write')
   assertCsrf(req, auth)
+  if (storageDriver() === 'blob') throw new ApiError(400, 'This deployment uses direct uploads. Reload the dashboard and try again.')
   const { id } = await ctx.params
   if (!UUID.test(id)) throw new ApiError(400, 'Invalid download id')
   const download = await queryOne<{ id: string; project_id: string }>(`SELECT id, project_id FROM downloads WHERE id = $1`, [id])
@@ -35,7 +36,7 @@ export const POST = route(async (req, ctx: { params: Promise<{ id: string }> }) 
   if (dup) throw new ApiError(409, 'This version already exists for this download')
 
   const declaredSize = Number(req.headers.get('content-length') || 0)
-  const limit = maxZipBytes()
+  const limit = effectiveMaxZipBytes()
   if (declaredSize > limit) throw new ApiError(413, `ZIP file exceeds the ${Math.round(limit / 1024 / 1024)} MB limit`)
   if (!req.body) throw new ApiError(400, 'No file body was sent')
 

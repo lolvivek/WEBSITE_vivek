@@ -37,7 +37,7 @@ build so the build does not run out of memory.
    ```
    Check the current rule numbers first with
    `sudo iptables -L INPUT --line-numbers`.
-4. Point a DNS A/AAAA record (for example `hub.example.com`) at the VM's public IP.
+4. Point a DNS A/AAAA record (for example `hydra.example.com`) at the VM's public IP.
 
 ## 3. Install Docker
 
@@ -50,16 +50,16 @@ docker compose version
 ## 4. Get the code and configure
 
 ```sh
-sudo mkdir -p /opt/project-hub && sudo chown $USER /opt/project-hub
-git clone <your-repository-url> /opt/project-hub
-cd /opt/project-hub
+sudo mkdir -p /opt/hydra && sudo chown $USER /opt/hydra
+git clone <your-repository-url> /opt/hydra
+cd /opt/hydra
 cp .env.example .env
 ```
 
 Edit `.env` and set at least:
 
 - `APP_SECRET` — `openssl rand -hex 32`
-- `ADMIN_PATH` — `echo "hub-$(openssl rand -hex 8)"` (keep it secret; never link it)
+- `ADMIN_PATH` — `echo "hydra-$(openssl rand -hex 8)"` (keep it secret; never link it)
 - `SETUP_TOKEN` — `openssl rand -hex 24`
 - `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` — long, random, URL-safe (A–Z a–z 0–9)
 - `DOMAIN` — the real domain name
@@ -104,8 +104,8 @@ administrator with the setup token and TOTP enrollment. Setup stops working
 after the first admin exists.
 
 Database roles: the `db` container init script (`db/init/01-app-role.sh`)
-creates `hub_app` with data-only privileges. Migrations run as the owner role
-`hub_owner`. The app connects as `hub_app`. The init script runs only when the
+creates `hydra_app` with data-only privileges. Migrations run as the owner role
+`hydra_owner`. The app connects as `hydra_app`. The init script runs only when the
 data directory is empty.
 
 For a Docker smoke test without a domain, set `DOMAIN=localhost`. Caddy then
@@ -114,7 +114,7 @@ uses a local CA instead of a public certificate.
 ## 6. Updates
 
 ```sh
-cd /opt/project-hub
+cd /opt/hydra
 ./scripts/backup.sh
 git pull
 docker compose up -d --build      # migrate runs before the app restarts
@@ -138,7 +138,7 @@ file). Directories older than `BACKUP_KEEP_DAYS` (default 14) are removed.
 Cron example:
 
 ```cron
-0 3 * * * cd /opt/project-hub && ./scripts/backup.sh >> /var/log/hub-backup.log 2>&1
+0 3 * * * cd /opt/hydra && ./scripts/backup.sh >> /var/log/hydra-backup.log 2>&1
 ```
 
 Backups stay on the same VM by default. Copy `backups/` to another place (for
@@ -202,4 +202,4 @@ Not run (verify on the target host):
 - Let's Encrypt certificate issuance through Caddy.
 - `backup.sh`, `verify-backup.sh`, `restore.sh` (they call `docker compose`;
   only `bash -n` syntax checks passed).
-- The least-privilege `hub_app` role path (local tests use a superuser).
+- The least-privilege `hydra_app` role path (local tests use a superuser).

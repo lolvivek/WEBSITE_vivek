@@ -22,10 +22,10 @@ echo "[restore] stopping app and proxy"
 docker compose stop caddy app
 
 echo "[restore] restoring database"
-docker compose exec -T db psql -U hub_owner -d postgres -v ON_ERROR_STOP=1 \
-  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'hub' AND pid <> pg_backend_pid();" > /dev/null
+docker compose exec -T db psql -U hydra_owner -d postgres -v ON_ERROR_STOP=1 \
+  -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'hydra' AND pid <> pg_backend_pid();" > /dev/null
 docker compose exec -T db pg_restore --clean --if-exists --no-owner --no-privileges \
-  -U hub_owner -d hub < "$SRC/db.dump"
+  -U hydra_owner -d hydra < "$SRC/db.dump"
 
 echo "[restore] restoring uploaded files"
 rm -rf "$ROOT/data/storage"

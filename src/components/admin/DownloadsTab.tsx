@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { api, errorMessage, readCookie } from './api'
+import { api, errorMessage, readCookie, uploadConfig, uploadViaBlob } from './api'
 import { Alert, ConfirmDialog, Field, Panel } from './ui'
 import { formatBytes, formatDate, type AdminDownload, type AdminVersion } from '@/lib/types'
 
@@ -320,11 +320,30 @@ function UploadVersionForm({ downloadId, onUploaded }: { downloadId: string; onU
     setError('')
     setBusy(true)
     try {
+      const config = await uploadConfig()
+      if (file.size > config.maxZipMb * 1024 * 1024) {
+        throw new Error(`ZIP file exceeds the ${config.maxZipMb} MB limit for this deployment`)
+      }
+      if (config.storageDriver === 'blob') {
+        await uploadViaBlob(file, {
+          kind: 'version',
+          downloadId,
+          version: version.trim(),
+          releaseDate,
+          changelog,
+        })
+        toast.success(`Version ${version} uploaded as a draft. Publish it when ready.`)
+        setVersion('')
+        setChangelog('')
+        setFile(null)
+        await onUploaded()
+        return
+      }
       const params = new URLSearchParams({ version: version.trim(), release_date: releaseDate, changelog })
       const res = await fetch(`/api/admin/downloads/${downloadId}/versions?${params.toString()}`, {
         method: 'POST',
         headers: {
-          'x-csrf-token': readCookie('hub_csrf'),
+          'x-csrf-token': readCookie('hydra_csrf'),
           'x-file-name': encodeURIComponent(file.name),
           'Content-Type': 'application/zip',
         },
@@ -375,7 +394,7 @@ function UploadVersionForm({ downloadId, onUploaded }: { downloadId: string; onU
         </div>
       </div>
       <p className="font-mono-ui text-[10px] text-[var(--muted)] mt-3 normal-case tracking-normal">
-        Only .zip files. The archive is validated (type, entry count, declared size, path safety, compression ratio) and stored under a random name outside the webroot. It is never extracted or executed. New uploads start as drafts.
+        Only .zip files, up to 256 MB on Oracle or 100 MB on Vercel. The archive is validated (type, entry count, declared size, path safety, compression ratio) and stored under a random name in private storage. It is never extracted or executed. New uploads start as drafts.
       </p>
     </form>
   )

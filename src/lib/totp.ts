@@ -3,7 +3,7 @@ import { TOTP, Secret } from 'otpauth'
 import QRCode from 'qrcode'
 import { appSecret } from './env'
 
-const ISSUER = 'Project Hub'
+const ISSUER = 'HYDRA'
 
 function encryptionKey(): Buffer {
   return crypto.createHash('sha256').update(appSecret()).digest()

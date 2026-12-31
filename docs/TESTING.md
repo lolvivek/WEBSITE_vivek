@@ -5,7 +5,7 @@ PostgreSQL (embedded-postgres 19 beta on 127.0.0.1:5433).
 
 The app under test was the **production standalone build**
 (`npm run build` → `.next/standalone/server.js`), running against a fresh
-`project_hub_test` database (migrated and seeded) and a temporary storage
+`project_hydra_test` database (migrated and seeded) and a temporary storage
 directory. Docker was not available on this machine.
 
 ## How to run
@@ -16,7 +16,7 @@ npm run build
 npm test            # runs tests/run.mjs
 ```
 
-The suite drops and recreates `project_hub_test`, starts its own server on
+The suite drops and recreates `project_hydra_test`, starts its own server on
 port 3100, and deletes its storage directory at the end. It does not touch the
 development database.
 
@@ -162,10 +162,10 @@ Exit code: 0.
 Headless Microsoft Edge (Chrome DevTools Protocol) against the local
 production server. Screenshots were viewed.
 
-- Homepage at 1440 px, dark theme: hero, telemetry panel, carousel with three
+- Homepage at 1440 px, dark theme: intro panel, featured rail, catalogue
   placeholder covers, project index.
 - Homepage at mobile metrics (390 × 844, mobile mode): `documentElement.scrollWidth`
-  is 390, so no horizontal overflow. Hero, telemetry panel and carousel stack.
+  is 390, so no horizontal overflow. Intro, rail and catalogue stack.
 - Light theme (set in `localStorage`, then reload): light palette applied.
 - Project detail page (Minecraft modpack): status, feature scope with the
   "not released yet" note, empty screenshot and download states.
@@ -198,7 +198,7 @@ production server. Screenshots were viewed.
 - Caddy config parsing and Let's Encrypt certificates.
 - `backup.sh`, `verify-backup.sh`, `restore.sh` execution. Only `bash -n` syntax
   checks passed.
-- The least-privilege `hub_app` database role. Tests use a superuser.
+- The least-privilege `hydra_app` database role. Tests use a superuser.
 - Browser interaction: carousel drag with a mouse, touch swipe, arrow clicks,
   theme toggle click, and admin form submissions through the UI. The code
   exists and the APIs and rendered HTML are tested, but no browser automation

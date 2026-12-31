@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { api, errorMessage } from './api'
+import { api, errorMessage, uploadConfig, uploadViaBlob } from './api'
 import { Alert, ConfirmDialog, Field, Panel } from './ui'
 import { PROJECT_STATUSES, STATUS_LABELS, type AdminProject, type ProjectStatus, type Screenshot } from '@/lib/types'
 
@@ -215,9 +215,10 @@ function ProjectEditor({
     if (!project) return
     setUploading('cover')
     try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await api<{ cover_url: string }>(`/api/admin/projects/${project.id}/cover`, { method: 'POST', formData: fd })
+      const config = await uploadConfig()
+      const res = config.storageDriver === 'blob'
+        ? await uploadViaBlob<{ cover_url: string }>(file, { kind: 'cover', projectId: project.id })
+        : await api<{ cover_url: string }>(`/api/admin/projects/${project.id}/cover`, { method: 'POST', formData: (() => { const fd = new FormData(); fd.append('file', file); return fd })() })
       setCoverUrl(res.cover_url)
       toast.success('Cover updated')
     } catch (err) {
@@ -246,10 +247,10 @@ function ProjectEditor({
     if (!project || !shotFile) return
     setUploading('screenshot')
     try {
-      const fd = new FormData()
-      fd.append('file', shotFile)
-      fd.append('caption', shotCaption)
-      const res = await api<{ screenshot: Screenshot }>(`/api/admin/projects/${project.id}/screenshots`, { method: 'POST', formData: fd })
+      const config = await uploadConfig()
+      const res = config.storageDriver === 'blob'
+        ? await uploadViaBlob<{ screenshot: Screenshot }>(shotFile, { kind: 'screenshot', projectId: project.id, caption: shotCaption })
+        : await api<{ screenshot: Screenshot }>(`/api/admin/projects/${project.id}/screenshots`, { method: 'POST', formData: (() => { const fd = new FormData(); fd.append('file', shotFile); fd.append('caption', shotCaption); return fd })() })
       setScreenshots((s) => [...s, res.screenshot])
       setShotFile(null)
       setShotCaption('')

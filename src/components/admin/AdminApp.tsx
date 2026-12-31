@@ -46,19 +46,22 @@ export function AdminApp({ admin, secret }: { admin: AdminInfo; secret: string }
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
-      <header className="sticky top-0 z-40 border-b-2 border-[var(--fg)] bg-[var(--bg)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--bg)]">
         <div className="max-w-[1280px] mx-auto px-4 md:px-6 flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-block w-3 h-3 bg-[var(--accent)]" aria-hidden />
-            <span className="macro text-[1.05rem] tracking-[-0.02em]">CONTROL</span>
-            <span className="font-mono-ui text-[10px] text-[var(--muted)]">// PROJECT HUB ADMIN</span>
+            <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+              <polygon points="16,2 28,11 23,28 9,28 4,11" fill="none" stroke="var(--accent)" strokeWidth="2.5" />
+              <circle cx="16" cy="16" r="3.5" fill="var(--accent)" />
+            </svg>
+            <span className="font-extrabold tracking-[0.14em]">HYDRA</span>
+            <span className="text-sm text-[var(--muted)]">Admin dashboard</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="font-mono-ui text-[10px] text-[var(--muted)] hidden sm:inline">
-              {admin.username} / {admin.role.toUpperCase()}
+              {admin.username} · {admin.role}
             </span>
-            <a href="/" target="_blank" rel="noreferrer" className="btn btn-ghost !py-1.5 !px-2.5">View site ↗</a>
-            <button type="button" onClick={logout} className="btn !py-1.5 !px-2.5" disabled={loggingOut}>
+            <a href="/" target="_blank" rel="noreferrer" className="btn btn-ghost">View site ↗</a>
+            <button type="button" onClick={logout} className="btn" disabled={loggingOut}>
               {loggingOut ? 'Leaving…' : 'Log out'}
             </button>
           </div>
@@ -71,7 +74,7 @@ export function AdminApp({ admin, secret }: { admin: AdminInfo; secret: string }
               onClick={() => setTab(t.id)}
               aria-current={tab === t.id ? 'page' : undefined}
               className={clsx(
-                'font-mono-ui text-[11px] px-3.5 py-2.5 border-b-2 -mb-[2px] cursor-pointer transition-colors whitespace-nowrap',
+                'font-semibold text-sm px-4 min-h-11 border-b-2 -mb-px cursor-pointer transition-colors whitespace-nowrap',
                 tab === t.id
                   ? 'border-[var(--accent)] text-[var(--fg)]'
                   : 'border-transparent text-[var(--muted)] hover:text-[var(--fg)]',
@@ -92,8 +95,8 @@ export function AdminApp({ admin, secret }: { admin: AdminInfo; secret: string }
       </main>
 
       <footer className="max-w-[1280px] mx-auto px-4 md:px-6 pb-8">
-        <p className="font-mono-ui text-[10px] text-[var(--muted)]">
-          ADMIN ROUTE: /{secret} — KEEP IT PRIVATE. ALL ACTIONS ARE AUDIT LOGGED.
+        <p className="text-sm text-[var(--muted)]">
+          Admin route: /{secret}. Keep it private. All actions are audit logged.
         </p>
       </footer>
     </div>

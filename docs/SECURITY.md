@@ -25,7 +25,7 @@ checked by the automated suite in `tests/run.mjs` (91 checks) unless a line says
 
 - Sessions live in the `sessions` table. The cookie holds a random 256-bit
   token. The database stores only its SHA-256 hash.
-- Cookie `hub_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when
+- Cookie `hydra_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when
   `COOKIE_SECURE=true` (forced to `true` in `docker-compose.yml`), 12 h max
   age. Tested: `HttpOnly` and `SameSite=Lax` on the setup cookie.
   The `Secure` flag over HTTPS is not tested locally.
@@ -67,7 +67,7 @@ checked by the automated suite in `tests/run.mjs` (91 checks) unless a line says
 ## 4. CSRF and origin
 
 - Every state-changing request must send `x-csrf-token` matching the session
-  CSRF token and the `hub_csrf` cookie (constant-time compare). The cookie is
+  CSRF token and the `hydra_csrf` cookie (constant-time compare). The cookie is
   `SameSite=Strict`.
 - `assertSameOrigin` rejects requests whose `Origin` does not match the host.
   This covers login, setup and logout. Tested: missing token, wrong token,
@@ -116,6 +116,24 @@ ZIP files:
 - The media route accepts only `covers` or `screenshots`, a strict UUID key and
   a path inside the storage directory. Tested with traversal attempts.
 - Deleting a version or screenshot removes the file. Tested.
+
+Vercel Blob target (`STORAGE_DRIVER=blob`):
+- Objects are private. The browser uploads directly to Blob with a
+  short-lived client token issued only after admin authentication, CSRF,
+  permission, target, size and content-type checks. A `pending_uploads` row
+  binds the random pathname to that admin and intent for one hour.
+- Nothing is downloadable after upload alone. The authenticated finalize
+  step re-checks ownership and expiry (single use), reads the stored object
+  back, and runs the same magic-byte or ZIP validation plus SHA-256 as the
+  local path. Invalid objects are deleted and no database row is created.
+  Versions still start as drafts. Tested with a mocked Blob store:
+  unauthenticated and CSRF-less token requests, oversize and traversal
+  pathnames, bad ZIP and fake image finalize with object deletion, draft
+  download blocked, published download streamed and counted.
+- Downloads and media stream through route handlers after the same
+  published-only and key checks; Blob URLs are never exposed. ZIP cap is
+  100 MB on this target. `HYDRA_BLOB_MOCK_DIR` is a test-only stand-in and
+  must never be set on a real deployment.
 
 ## 7. Injection and output encoding
 
@@ -167,8 +185,8 @@ The app sends (`next.config.ts` and `src/proxy.ts`):
   with foreign keys, a CHECK on
   project status, unique constraints (slug, username, download+version) and
   indexes on lookup columns.
-- Production setup: migrations run as `hub_owner`. The app connects as
-  `hub_app` with SELECT/INSERT/UPDATE/DELETE on tables and USAGE/SELECT on
+- Production setup: migrations run as `hydra_owner`. The app connects as
+  `hydra_app` with SELECT/INSERT/UPDATE/DELETE on tables and USAGE/SELECT on
   sequences (`db/init/01-app-role.sh`). PostgreSQL has no published host port.
   Not tested: local tests use the embedded PostgreSQL superuser.
 - Database passwords are set in `.env` and passed to containers by Compose.

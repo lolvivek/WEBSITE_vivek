@@ -5,9 +5,9 @@ import { ApiError, clientIp } from './api'
 import { cookieSecure, sessionAbsoluteHours, sessionIdleMinutes } from './env'
 import { timingSafeEqualString } from './totp'
 
-export const SESSION_COOKIE = 'hub_session'
-export const CSRF_COOKIE = 'hub_csrf'
-export const CHALLENGE_COOKIE = 'hub_2fa'
+export const SESSION_COOKIE = 'hydra_session'
+export const CSRF_COOKIE = 'hydra_csrf'
+export const CHALLENGE_COOKIE = 'hydra_2fa'
 
 export interface Admin {
   id: string
