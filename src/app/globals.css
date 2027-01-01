@@ -11,6 +11,32 @@
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
 
+
+/* Designer method 1-4: one design system.
+   Tokens: every spacing, size, radius, shadow and duration below comes
+   from these variables, not one-off values.
+   8pt grid: spacing scale is multiples of 8 (4 only for hairline nudges).
+   Type scale: 12/14/16/18/20/24/32/40/56/72 ladder, hierarchy by step.
+   60-30-10 colour: 60% dominant near-black, 30% secondary charcoal /
+   grey / paper, 10% accent orange. Nothing else competes. */
+:root {
+  --space-1: 8px;  --space-2: 16px; --space-3: 24px; --space-4: 32px;
+  --space-5: 40px; --space-6: 48px; --space-8: 64px; --space-10: 80px;
+  --space-12: 96px;
+  --text-xs: 0.75rem;  --text-sm: 0.875rem; --text-base: 1rem;
+  --text-md: 1.125rem; --text-lg: 1.25rem;  --text-xl: 1.5rem;
+  --text-2xl: 2rem;    --text-3xl: 2.5rem;   --text-display: 3.5rem;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-pill: 999px;
+  --shadow-badge: 0 32px 56px rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 40px 72px rgba(0, 0, 0, 0.62);
+  --dur-fast: 160ms; --dur-med: 320ms; --dur-flip: 640ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --color-dominant: #0a0a0b;   /* 60% */
+  --color-secondary: #232327;  /* 30% */
+  --color-paper: #f4f2ed;
+  --color-accent-10: #ff6a00;  /* 10% */
+}
+
 :root,
 [data-theme="dark"] {
   --bg: #0a0a0c;
@@ -73,6 +99,42 @@ body {
 
 ::selection { background: var(--accent); color: var(--accent-ink); }
 
+/* Animated theme switching: colours crossfade everywhere, and where
+   View Transitions exist the new theme reveals as a circle growing
+   from the toggle button (origin set in ThemeToggle). */
+body, header, footer, .crew-stage {
+  transition: background-color 420ms ease, color 420ms ease, border-color 420ms ease;
+}
+html.theme-switching::view-transition-old(root) { animation: none; }
+html.theme-switching::view-transition-new(root) {
+  animation: theme-reveal 560ms var(--ease-out);
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-x, 90%) var(--theme-y, 40px)); }
+  to { clip-path: circle(150vmax at var(--theme-x, 90%) var(--theme-y, 40px)); }
+}
+/* Toggle mark morphs: half-disc rotates and fills as theme flips. */
+.theme-toggle-mark {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  overflow: hidden;
+  transition: transform 420ms var(--ease-out);
+}
+.theme-toggle-disc {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: translateX(-50%);
+  transition: transform 420ms var(--ease-out);
+}
+.theme-toggle[data-theme-state="light"] .theme-toggle-mark { transform: rotate(180deg); }
+.theme-toggle[data-theme-state="light"] .theme-toggle-disc { transform: translateX(0); }
+.theme-toggle:active { transform: scale(0.96); }
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -102,8 +164,8 @@ button[disabled] { cursor: not-allowed; }
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
 }
 
 .panel {
@@ -111,24 +173,24 @@ button[disabled] { cursor: not-allowed; }
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: clamp(20px, 3.5vw, 32px);
+  padding: clamp(var(--space-3), 3.5vw, var(--space-4));
 }
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-1);
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -153,11 +215,12 @@ button[disabled] { cursor: not-allowed; }
   background: var(--panel-2);
   color: var(--fg);
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
   white-space: nowrap;
 }
 
-.btn:hover { border-color: var(--muted); }
+.btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
 
 .btn-accent {
   background: var(--accent);
@@ -204,45 +267,6 @@ button[disabled] { cursor: not-allowed; }
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Featured sliding rail */
-.carousel-track {
-  max-width: 100%;
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 4px 2px 14px;
-  cursor: grab;
-}
-
-.carousel-track.dragging {
-  cursor: grabbing;
-  scroll-behavior: auto;
-  scroll-snap-type: none;
-  user-select: none;
-}
-
-.carousel-card {
-  scroll-snap-align: start;
-  flex: 0 0 min(520px, 88%);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: border-color 180ms ease;
-}
-
-.carousel-card:hover { border-color: var(--card-accent, var(--accent)); }
-
-.carousel-card .card-cover img {
-  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.carousel-card:hover .card-cover img { transform: scale(1.03); }
-
 .project-card {
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -250,30 +274,17 @@ button[disabled] { cursor: not-allowed; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: border-color 180ms ease;
+  transition: border-color var(--dur-fast) ease, transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) ease;
 }
 
-.project-card:hover { border-color: var(--card-accent, var(--accent)); }
+.project-card:hover { border-color: var(--card-accent, var(--accent)); transform: translateY(-4px); box-shadow: var(--shadow-badge); }
+.project-card:active { transform: translateY(-1px) scale(0.995); }
 
 .project-card .card-cover img {
   transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .project-card:hover .card-cover img { transform: scale(1.03); }
-
-.rail-progress {
-  height: 3px;
-  background: var(--line);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.rail-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transition: transform 200ms ease;
-}
 
 .chip {
   min-height: 44px;
@@ -288,7 +299,8 @@ button[disabled] { cursor: not-allowed; }
   transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
 }
 
-.chip:hover { color: var(--fg); border-color: var(--muted); }
+.chip:hover { color: var(--fg); border-color: var(--muted); transform: translateY(-1px); }
+.chip:active { transform: scale(0.97); }
 
 .chip[aria-pressed="true"] {
   background: var(--accent);
@@ -312,12 +324,1090 @@ button[disabled] { cursor: not-allowed; }
 .status-concept { color: var(--muted); }
 .status-archived { color: var(--muted); }
 
-.reveal { animation: reveal 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-
-@keyframes reveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Type scale: one display size for the hook, then a fixed ladder.
+   Hierarchy comes from size and weight, not extra colours. */
+.type-display {
+  font-size: clamp(var(--text-3xl), 6.2vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
+.type-h2 { font-size: clamp(var(--text-xl), 3.5vw, var(--text-2xl)); }
+.type-lede { font-size: var(--text-md); line-height: 1.65; }
+
+/* Crew-badge hook. Reading this as: project catalogue for visitors who
+   judge the work by feel, in a printed-ID-card visual language, dial
+   ENERGY 3 / RHYTHM 3 / MOTION 2. One light source from the upper
+   right governs every shadow and highlight below; materials stay
+   matte (PVC card, woven webbing, zinc hardware) so nothing glows.
+   Orange is the single accent. The stage stays dark in both themes
+   so badge text keeps AA contrast. */
+.crew-stage {
+  --crew-orange: var(--color-accent-10);
+  --crew-orange-ink: #1c0e00;
+  --dawn: 0;
+  /* Reel rules, hook scope: visual hierarchy from ONE focal headline,
+     8pt grid spacing, and only four font sizes anywhere in the hook
+     or expanded panel (12 label / 16 body / 32 display-sm / 56
+     display). Ambient light: one upper-right source, dawn warms it. */
+  --crew-fs-sm: 12px;
+  --crew-fs-md: 16px;
+  --crew-fs-lg: 32px;
+  --crew-fs-display: clamp(32px, 4.6vw, 56px);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #26262b;
+  border-radius: var(--radius-lg);
+  /* Flat wall with a faint falloff from the upper-right light. No
+     coloured glow: the badges carry the colour, the wall does not. */
+  background:
+    linear-gradient(215deg, rgba(244, 242, 237, 0.055), transparent 46%),
+    linear-gradient(180deg, #101012, #0a0a0b 58%, #080809);
+  color: #f4f2ed;
+  min-height: 800px;
+  isolation: isolate;
+}
+/* Ambient light: a soft pool from the upper right, the same source
+   that lights strap, hook and card edges. It brightens with dawn. */
+.crew-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(720px 480px at 82% -8%, rgba(255, 214, 170, calc(0.10 + var(--dawn) * 0.10)), transparent 62%);
+}
+/* Three.js depth canvas + GSAP dawn overlay sit behind the badges. */
+.crew-depth {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.crew-dawn {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: calc(var(--dawn) * 0.55);
+  /* Scroll warms the wall from below, like low sun. Kept weak so it
+     reads as light changing, not an orange wash over everything. */
+  background: linear-gradient(0deg, rgba(255, 106, 0, 0.16), transparent 52%);
+}
+.crew-badges { z-index: 2; }
+.crew-title-word { display: inline-block; will-change: transform; }
+.crew-kicker {
+  position: absolute;
+  top: var(--space-3);
+  left: clamp(var(--space-3), 4vw, var(--space-6));
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b8b3aa;
+  z-index: 5;
+}
+.crew-copy {
+  position: absolute;
+  left: clamp(var(--space-3), 4vw, var(--space-6));
+  bottom: clamp(var(--space-3), 4vw, var(--space-6));
+  width: min(352px, calc(100% * 4 / 12));
+  z-index: 30;
+}
+.crew-title {
+  font-size: var(--crew-fs-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 0;
+}
+.crew-lede {
+  color: #cfc9bd;
+  font-size: var(--crew-fs-md);
+  line-height: 1.6;
+  margin: var(--space-2) 0 0;
+  max-width: 34ch;
+}
+.crew-copy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+/* One solid button, same corner language as the cards. No shine
+   sweep or glow: a printed catalogue does not sparkle. */
+.crew-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  background: var(--crew-orange);
+  color: var(--crew-orange-ink);
+  font-weight: 800;
+  font-size: var(--crew-fs-md);
+  border: 1px solid #c65300;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.crew-cta:hover { background: #ff7a1a; transform: translateY(-1px); }
+.crew-cta:active { transform: translateY(1px); box-shadow: none; }
+.crew-note { color: #a49d8f; font-size: var(--crew-fs-sm); margin: 0; }
+/* Sway runs longer than 5s, so it gets a real pause control. */
+.crew-pause {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 30;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 8px;
+  border: 1px solid #3a3a41;
+  background: rgba(16, 16, 18, 0.82);
+  color: #cfc9bd;
+  font: inherit;
+  font-size: var(--crew-fs-sm);
+  font-weight: 700;
+}
+.crew-pause:hover { border-color: #6a6a72; color: #f4f2ed; }
+.crew-pause:active { transform: scale(0.98); }
+.crew-stage[data-paused="true"] .crew-sway { animation-play-state: paused; }
+
+/* Badge positions: staggered overlap, straps cropped by the top edge
+   only. Every badge face stays fully on stage so no printed text is
+   cut, and each hangs at a slightly different resting tilt. */
+.crew-badges { position: absolute; inset: 0; }
+.crew-badge-pos { position: absolute; width: 216px; rotate: var(--tilt, 0deg); }
+.crew-badge-pos-1 { left: 38.5%; top: 6px; z-index: 2; --tilt: -1.1deg; }
+.crew-badge-pos-2 { left: 52.5%; top: -58px; z-index: 3; --tilt: 0.7deg; }
+.crew-badge-pos-3 { left: 66%; top: 22px; z-index: 4; --tilt: -0.5deg; }
+.crew-badge-pos-4 { left: 79.5%; top: -34px; z-index: 5; --tilt: 1.3deg; }
+.crew-badge-pos-5 { left: 88%; top: 30px; z-index: 6; --tilt: -0.8deg; }
+.crew-badge-pos-6 { left: 24%; top: -96px; z-index: 1; --tilt: 0.9deg; }
+.crew-badge-pos:hover, .crew-badge-pos:focus-within { z-index: 20; }
+
+/* Sway and drag pivot at the strap anchor above the stage, and both
+   rotate the whole hanging unit: strap, hook, ring and badge are one
+   object, so pulling a badge can never tear it off its hook. */
+.crew-sway {
+  transform-origin: 50% -140px;
+  animation: crew-sway var(--sway-dur, 6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+.crew-unit {
+  position: relative;
+  /* Padding, not badge margin: margin would collapse through the
+     unit and drop the rig onto the card face. */
+  padding-top: 320px;
+  transform-origin: 50% -140px;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+}
+.crew-unit[data-dragging="true"] { cursor: grabbing; }
+/* Drawn rig: strap-loop.svg under metal-hook.svg. The hook keeps
+   the 216x360 rig box; the strap asset is 216x1800 (viewBox starts
+   1440px above the rig) and is bottom-anchored at 500% rig height,
+   so the bands run far beyond the stage top edge and no strap tip
+   can show at any breakpoint, scroll offset, sway angle or drag
+   pull, including the lower mobile row. Rig bottom overlaps the
+   card top so the split ring lower arc lies on the card face and
+   crosses the slot. */
+.crew-rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 216px;
+  height: 360px;
+  z-index: 3;
+  pointer-events: none;
+}
+.crew-rig img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.crew-rig .crew-rig-strap {
+  top: auto;
+  bottom: 0;
+  height: 500%;
+  /* Strap flex/wave: webbing bends a fraction around the crimp,
+     out of phase with the whole-unit sway, so the band reads as
+     fabric under load, not a rigid board. Tip stays far off-stage. */
+  transform-origin: 50% 100%;
+  animation: crew-strap-flex calc(var(--sway-dur, 6s) * 0.62) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+.crew-rig .crew-rig-hook {
+  /* Hook swing: hardware rocks on the crimp a beat behind the strap. */
+  transform-origin: 50% 16%;
+  animation: crew-hook-swing calc(var(--sway-dur, 6s) * 0.78) ease-in-out calc(var(--sway-delay, 0s) - 0.6s) infinite alternate;
+}
+@keyframes crew-strap-flex {
+  from { transform: skewX(-0.55deg) scaleY(1); }
+  55% { transform: skewX(0.18deg) scaleY(1.0025); }
+  to { transform: skewX(0.62deg) scaleY(1.0008); }
+}
+@keyframes crew-hook-swing {
+  /* Small on purpose: ring must stay inside the slot overlay. */
+  from { transform: rotate(-0.42deg); }
+  to { transform: rotate(0.46deg); }
+}
+@keyframes crew-sway {
+  from { transform: rotate(calc(var(--sway-amp, 3deg) * -1)); }
+  to { transform: rotate(var(--sway-amp, 3deg)); }
+}
+/* Magnetic layer: JS lerps translate/rotate; CSS only hints the
+   compositor and lifts the attracted badge shadow. */
+.crew-magnet { will-change: transform; }
+.crew-magnet[data-magnetic="attract"] .crew-face {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset -1px 0 0 rgba(255, 255, 255, 0.10),
+    -22px 36px 46px rgba(0, 0, 0, 0.58),
+    -6px 12px 18px rgba(0, 0, 0, 0.44);
+}
+.crew-stage[data-paused="true"] .crew-rig-strap,
+.crew-stage[data-paused="true"] .crew-rig-hook,
+.crew-stage[data-paused="true"] .crew-search-empty-hook {
+  animation-play-state: paused;
+}
+
+/* The badge itself: printed PVC card hanging below the rig. Card top
+   sits at rig y=320, so the ring lower arc (to y=358) lies on the
+   face and the slot overlay threads it. Click expands, no flip. */
+.crew-badge {
+  position: relative;
+  width: 216px;
+  height: 328px;
+}
+.crew-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2) var(--space-2) var(--space-2);
+  /* Real ID cards have small corners. 24px radius is app-icon
+     language and was a large part of the generated look. */
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  /* Card thickness: lit top and right edges, dark bottom and left,
+     then a contact shadow thrown down-left from the one light. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset -1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.28),
+    inset 1px 0 2px rgba(0, 0, 0, 0.18),
+    -16px 26px 34px rgba(0, 0, 0, 0.52),
+    -4px 8px 14px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+}
+.crew-front { cursor: pointer; width: 100%; padding-left: 46px; transition: box-shadow var(--dur-med) ease; }
+.crew-badge:hover .crew-face {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset -1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.28),
+    -20px 32px 42px rgba(0, 0, 0, 0.56),
+    -5px 10px 16px rgba(0, 0, 0, 0.44);
+}
+.crew-front:active { filter: brightness(0.98); }
+/* Printed PVC is a flat colour. Light falloff is a few percent from
+   top-right to bottom-left, never a visible two-stop gradient. */
+.crew-badge-orange .crew-face, .crew-badge-orange .crew-expand-card { background: linear-gradient(215deg, #f56d08, #ec5f00 55%, #e05800); color: #1c0e00; }
+.crew-badge-black .crew-face, .crew-badge-black .crew-expand-card { background: linear-gradient(215deg, #1d1d20, #161618 55%, #121214); color: #f4f2ed; }
+.crew-badge-grey .crew-face, .crew-badge-grey .crew-expand-card { background: linear-gradient(215deg, #86868f, #7c7c85 55%, #72727b); color: #101013; }
+.crew-badge-paper .crew-face, .crew-badge-paper .crew-expand-card { background: linear-gradient(215deg, #efe9db, #e7dfcf 55%, #ded3bf); color: #1c1a16; }
+/* Printed PVC material from the drawn resource: grain plus one dull
+   sheen band where the ambient light catches the plastic. */
+.crew-face::before, .crew-expand-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/crew/pvc-grain.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+/* Slot the split ring passes through: wide enough that the ring's two
+   sides visibly cross its opening, dark inside with a lit rim so it
+   reads on orange, black, grey and paper faces alike. */
+.crew-slot {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  left: 50%;
+  pointer-events: none;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 9px;
+  border-radius: 999px;
+  background: #060607;
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.20);
+}
+/* Printed card text: small mono, modest tracking. Wide-tracked
+   uppercase at display sizes is poster language, not ID printing. */
+.crew-badge-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.88;
+}
+.crew-photo {
+  display: block;
+  width: 118px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  margin-top: 4px;
+}
+.crew-badge-name {
+  font-size: var(--crew-fs-md);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  max-width: 10ch;
+}
+.crew-badge-role {
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.crew-vertical {
+  position: absolute;
+  left: 9px;
+  top: 62px;
+  writing-mode: vertical-rl;
+  font-size: var(--crew-fs-lg);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: scaleX(0.68);
+  transform-origin: center;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.crew-barcode {
+  margin-top: auto;
+  height: 19px;
+  width: 92px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 9px,
+    currentColor 9px 12px, transparent 12px 14px,
+    currentColor 14px 15px, transparent 15px 19px
+  );
+  opacity: 0.62;
+}
+.crew-serial {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+/* Hover / focus affordance: a paper sticker, slightly crooked the
+   way a hand-applied label sits, not a floating capsule. */
+.crew-open-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  transform: translate(-50%, 6px) rotate(-3deg);
+  padding: 6px 12px;
+  border-radius: 3px;
+  background: #efe9db;
+  color: #1c1a16;
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: -3px 5px 10px rgba(0, 0, 0, 0.38);
+}
+.crew-badge:hover .crew-open-pill,
+.crew-front:focus-visible .crew-open-pill {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-3deg);
+}
+
+/* Skeleton badge face: no names or text, shimmer placeholders in the
+   exact printed layout (top marks, cover, name, role, vertical bar,
+   barcode, serial). Tone flips per card colour so bars read on
+   orange, black, grey and paper alike. */
+.crew-skeleton-face { display: contents; }
+.crew-skel {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(0,0,0,0.22) 40%, rgba(255,255,255,0.34) 50%, rgba(0,0,0,0.22) 60%);
+  background-size: 200% 100%;
+  animation: crew-skeleton 1.6s ease-in-out infinite;
+}
+.crew-badge-black .crew-skel {
+  background: linear-gradient(100deg, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0.14) 60%);
+  background-size: 200% 100%;
+}
+.crew-skel-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.crew-skel-mark { width: 42px; height: 11px; border-radius: 3px; }
+.crew-skel-mark-wide { width: 62px; }
+.crew-skel-cover {
+  width: 118px;
+  aspect-ratio: 4 / 5;
+  margin-top: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.crew-skel-name { width: 86px; height: 19px; }
+.crew-skel-role { width: 52px; height: 12px; border-radius: 3px; }
+.crew-skel-vertical {
+  position: absolute;
+  left: 14px;
+  top: 66px;
+  width: 21px;
+  height: 168px;
+  border-radius: 5px;
+  animation-delay: 0.25s;
+}
+.crew-skel-barcode {
+  display: block;
+  margin-top: auto;
+  height: 19px;
+  width: 92px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 9px,
+    currentColor 9px 12px, transparent 12px 14px,
+    currentColor 14px 15px, transparent 15px 19px
+  );
+  opacity: 0.45;
+}
+.crew-skel-serial {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  width: 38px;
+  height: 12px;
+  border-radius: 3px;
+}
+.crew-skel-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 52px;
+  width: 58px;
+  height: 26px;
+  border-radius: 3px;
+  opacity: 0;
+  transform: translate(-50%, 6px) rotate(-3deg);
+  transition: opacity 160ms ease, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.crew-badge:hover .crew-skel-pill,
+.crew-front:focus-visible .crew-skel-pill,
+.crew-magnet[data-magnetic="attract"] .crew-skel-pill {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-3deg);
+}
+.crew-front:focus-visible, .crew-open:focus-visible, .crew-expand-close:focus-visible {
+  outline: 3px solid var(--crew-orange);
+  outline-offset: 3px;
+}
+
+.crew-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 8px;
+  background: #0c0c0e;
+  color: #fff;
+  font-weight: 800;
+  font-size: var(--crew-fs-md);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) ease;
+}
+.crew-open:hover { background: #26262b; transform: translateY(-2px); }
+.crew-open:active { transform: scale(0.97); }
+
+/* Expanded badge: layered glass panel over the dimmed stage. Glass
+   is used here only (one focal surface): backdrop blur, a lit top
+   edge from the ambient light, and the enlarged badge inside. The
+   panel grows from the clicked badge via WAAPI in HeroDeck. */
+.crew-expand {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: rgba(6, 6, 8, 0.62);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+}
+.crew-expand[hidden] { display: none; }
+.crew-expand-panel {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: 24px;
+  border: 1px solid rgba(244, 242, 237, 0.22);
+  background:
+    linear-gradient(215deg, rgba(255, 214, 170, 0.14), transparent 42%),
+    linear-gradient(180deg, rgba(38, 38, 44, 0.72), rgba(18, 18, 21, 0.78));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    -24px 40px 72px rgba(0, 0, 0, 0.62);
+  color: #f4f2ed;
+}
+.crew-expand-panel[hidden] { display: none; }
+/* Enlarged badge inside the panel: same strap, hook and slot, scaled
+   up so the attachment reads clearly at panel size. */
+.crew-expand-badge {
+  position: relative;
+  width: 264px;
+  min-height: 560px;
+}
+.crew-expand-strap {
+  position: absolute;
+  left: 50%;
+  /* Bottom stays at y=120, inside the crimp; the band runs 480px
+     above the badge column so the panel top edge crops it and no
+     strap tip shows inside the expanded panel either. */
+  top: -480px;
+  width: 72px;
+  height: 600px;
+  z-index: 2;
+  transform: translateX(-50%);
+  background: url("/crew/strap-webbing.svg") center / 72px 72px repeat-y;
+  border-radius: 4px;
+  box-shadow: -8px 14px 20px rgba(0, 0, 0, 0.5);
+}
+.crew-expand-hook {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  /* Ring centre lands on the enlarged card slot (card top 232 + 14). */
+  top: -157px;
+  width: 264px;
+  height: 440px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.crew-expand-card {
+  position: absolute;
+  left: 0;
+  top: 232px;
+  width: 264px;
+  height: 328px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2) var(--space-2) 56px;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    -16px 26px 34px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+}
+.crew-expand-card .crew-slot { top: 14px; }
+.crew-expand-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  min-width: 0;
+}
+.crew-expand-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--crew-fs-sm);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #cfc9bd;
+}
+.crew-expand-title {
+  margin: 0;
+  font-size: var(--crew-fs-lg);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.crew-expand-desc {
+  margin: 0;
+  font-size: var(--crew-fs-md);
+  line-height: 1.6;
+  color: #e8e3d8;
+  max-width: 52ch;
+}
+.crew-expand-long { color: #cfc9bd; }
+.crew-expand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+.crew-expand-close {
+  min-height: 48px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f2ed;
+  font: inherit;
+  font-size: var(--crew-fs-md);
+  font-weight: 700;
+  border: 1px solid rgba(244, 242, 237, 0.4);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease;
+}
+.crew-expand-close:hover { border-color: #f4f2ed; transform: translateY(-2px); }
+.crew-expand-close:active { transform: scale(0.97); }
+
+/* Project switcher tabs in the panel: one pill glides behind the
+   active tab instead of each tab painting its own background. */
+.crew-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+.crew-tab-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--crew-orange);
+  transition: transform 320ms var(--ease-out), width 320ms var(--ease-out);
+  pointer-events: none;
+}
+.crew-tab {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  border: 1px solid rgba(244, 242, 237, 0.28);
+  background: transparent;
+  color: #f4f2ed;
+  font: inherit;
+  font-size: var(--crew-fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.crew-tab[aria-selected="true"] { color: var(--crew-orange-ink); border-color: transparent; }
+.crew-tab:focus-visible { outline: 3px solid var(--crew-orange); outline-offset: 2px; }
+
+/* Expanding search: a small pill that grows into an input; matching
+   badges stay lit, the rest dim so the eye lands on the match. */
+.crew-search {
+  position: absolute;
+  left: clamp(var(--space-3), 4vw, var(--space-6));
+  top: var(--space-6);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.crew-search input {
+  width: 136px;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  border: 1px solid #3a3a41;
+  background: rgba(16, 16, 18, 0.82);
+  color: #f4f2ed;
+  font: inherit;
+  font-size: var(--crew-fs-md);
+  transition: width 320ms var(--ease-out), border-color var(--dur-fast) ease;
+}
+.crew-search input:focus { width: min(280px, 56vw); border-color: var(--crew-orange); outline: none; }
+.crew-search input::placeholder { color: #a49d8f; font-size: var(--crew-fs-sm); }
+.crew-unit { transition: opacity 320ms ease, filter 320ms ease; }
+.crew-stage[data-searching="true"] .crew-badge-pos[data-match="false"] .crew-unit {
+  opacity: 0.28;
+  filter: saturate(0.4);
+}
+
+/* Skeleton handoff: cover art fades in over a shimmering placeholder
+   in the same box, so layout never jumps when the image lands. */
+.crew-photo { position: relative; }
+.crew-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0.16) 50%, rgba(255,255,255,0.06) 60%);
+  background-size: 200% 100%;
+  animation: crew-skeleton 1.4s ease-in-out infinite;
+}
+.crew-photo img { position: relative; opacity: 0; transition: opacity 420ms ease; }
+.crew-photo img[data-loaded="true"] { opacity: 1; }
+@keyframes crew-skeleton {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+
+/* Pause toggle squash: the button compresses then settles, a small
+   physical answer to the click. */
+.crew-pause:active { transform: scale(0.94, 0.86); }
+.crew-pause { transition: transform 180ms var(--ease-out), border-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+
+/* Connected scroll progress rail: track, dawn-driven fill and nodes
+   that light as the fill reaches them. One connected path down the
+   stage edge; pointer-events none so badges stay grabbable. */
+.crew-progress {
+  position: absolute;
+  right: 14px;
+  top: 96px;
+  bottom: 96px;
+  width: 16px;
+  z-index: 35;
+  pointer-events: none;
+}
+.crew-progress-track,
+.crew-progress-fill {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(244, 242, 237, 0.18);
+  border-radius: 2px;
+}
+.crew-progress-fill {
+  background: var(--crew-orange);
+  transform: translateX(-50%) scaleY(var(--dawn));
+  transform-origin: top;
+}
+.crew-progress-node {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 242, 237, 0.55);
+  background: #141416;
+  transform: translate(-50%, -50%) scale(calc(0.8 + clamp(0, (var(--dawn) - var(--at)) * 5, 1) * 0.45));
+  opacity: calc(0.45 + clamp(0, (var(--dawn) - var(--at)) * 5, 1) * 0.55);
+  box-shadow: 0 0 0 calc(clamp(0, (var(--dawn) - var(--at)) * 5, 1) * 4px) rgba(255, 106, 0, 0.22);
+}
+
+/* Real-time search feedback under the input, plus a lit ring on the
+   matching badge so the count and the badge agree at a glance. */
+.crew-search { flex-wrap: wrap; max-width: min(320px, 72vw); }
+.crew-search-feedback {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 16px;
+  font-size: var(--crew-fs-sm);
+  font-weight: 700;
+  color: #e8e3d8;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.crew-search-feedback[data-visible="true"] { opacity: 1; transform: none; }
+.crew-stage[data-searching="true"] .crew-badge-pos[data-match="true"] .crew-face {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 0 0 3px var(--crew-orange),
+    -16px 26px 34px rgba(0, 0, 0, 0.52);
+}
+
+/* Animated empty search: empty hook swings on its strap anchor. */
+.crew-search-empty {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 40;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(244, 242, 237, 0.2);
+  background: rgba(16, 16, 18, 0.9);
+  color: #f4f2ed;
+  text-align: center;
+  animation: crew-empty-in 360ms var(--ease-out);
+}
+.crew-search-empty p { margin: 0; font-size: var(--crew-fs-md); }
+.crew-search-empty-hook {
+  display: block;
+  width: 72px;
+  height: 120px;
+  overflow: hidden;
+  transform-origin: 50% -60px;
+  animation: crew-sway 2.8s ease-in-out infinite alternate;
+}
+.crew-search-empty-hook img {
+  width: 144px;
+  height: 240px;
+  margin-left: -36px;
+  margin-top: -64px;
+  display: block;
+}
+.crew-search-clear {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 8px;
+  border: 1px solid var(--crew-orange);
+  background: transparent;
+  color: #ffb37a;
+  font: inherit;
+  font-size: var(--crew-fs-sm);
+  font-weight: 800;
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) ease;
+}
+.crew-search-clear:hover { background: rgba(255, 106, 0, 0.14); }
+.crew-search-clear:active { transform: scale(0.96); }
+@keyframes crew-empty-in {
+  from { opacity: 0; transform: translate(-50%, -44%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Particle burst on expand: twelve short sparks from the badge
+   centre, gone in under a second. Subtle on purpose. */
+.crew-burst {
+  position: fixed;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.crew-burst-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--crew-orange);
+  opacity: 0;
+  animation: crew-burst-spark 620ms var(--ease-out) forwards;
+}
+.crew-burst-spark:nth-child(3n) { background: #f4f2ed; width: 4px; height: 4px; }
+@keyframes crew-burst-spark {
+  0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.3); }
+}
+
+/* Panel switch: direction-aware slide, skeleton bars over the body
+   rhythm, then content. Swipe hint is quiet metadata text. */
+.crew-expand-panel { touch-action: pan-y; }
+.crew-expand-panel[data-loading="true"] .crew-expand-body {
+  animation: crew-panel-slide 300ms var(--ease-out);
+}
+.crew-expand-panel[data-switch-dir="-1"][data-loading="true"] .crew-expand-body {
+  animation-name: crew-panel-slide-back;
+}
+@keyframes crew-panel-slide {
+  from { transform: translateX(26px); }
+  to { transform: none; }
+}
+@keyframes crew-panel-slide-back {
+  from { transform: translateX(-26px); }
+  to { transform: none; }
+}
+.crew-expand-panel[data-loading="true"] .crew-expand-body > *:not(.crew-expand-skeleton) {
+  opacity: 0.25;
+}
+.crew-expand-body > * { transition: opacity 240ms ease; }
+.crew-expand-skeleton {
+  position: absolute;
+  inset: var(--space-4) var(--space-4) auto auto;
+  width: min(420px, 52%);
+  display: grid;
+  gap: var(--space-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.crew-expand-panel[data-loading="true"] .crew-expand-skeleton { opacity: 1; }
+.crew-expand-skeleton span {
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.08) 60%);
+  background-size: 200% 100%;
+  animation: crew-skeleton 1.1s ease-in-out infinite;
+}
+.crew-expand-skeleton span:nth-child(2) { width: 62%; height: 32px; }
+.crew-expand-skeleton span:nth-child(3) { width: 88%; }
+.crew-expand-skeleton span:nth-child(4) { width: 74%; }
+.crew-swipe-hint {
+  margin: 0;
+  font-size: var(--crew-fs-sm);
+  color: #a49d8f;
+}
+
+/* Skeleton cover handoff, stronger: printed bars sit in the photo
+   box and fade out as the real cover lands, no layout jump. */
+.crew-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 12px 12px;
+  height: 34px;
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(255,255,255,0.22), rgba(255,255,255,0.22)) 0 0 / 72% 10px no-repeat,
+    linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14)) 0 18px / 48% 10px no-repeat;
+  opacity: 1;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+.crew-photo:has(img[data-loaded="true"])::after,
+.crew-photo:has(img[data-loaded="true"])::before { opacity: 0; }
+
+/* Animation pass, every surface answers: cover zooms inside its
+   printed window, vertical word slides, barcode breathes, expanded
+   badge keeps hanging, progress nodes pulse as dawn reaches them. */
+.crew-photo { overflow: hidden; }
+.crew-photo img { transition: opacity 420ms ease, transform 560ms var(--ease-out); }
+.crew-badge:hover .crew-photo img,
+.crew-magnet[data-magnetic="attract"] .crew-photo img { transform: scale(1.06); }
+.crew-vertical { transition: transform 420ms var(--ease-out), opacity 320ms ease; }
+.crew-badge:hover .crew-vertical { opacity: 0.92; }
+.crew-open-pill { transition: opacity var(--dur-fast) ease, transform 320ms var(--ease-out); }
+.crew-expand-badge {
+  transform-origin: 50% -120px;
+  animation: crew-expand-sway 7.6s ease-in-out infinite alternate;
+}
+@keyframes crew-expand-sway {
+  from { transform: scale(var(--expand-scale, 1)) rotate(-0.8deg); }
+  to { transform: scale(var(--expand-scale, 1)) rotate(0.8deg); }
+}
+/* Expanded strap and hook get NO separate animation: the whole
+   enlarged unit sways as one object above, so ring stays threaded
+   through the slot and strap stays clamped in the crimp. */
+.crew-progress-node { animation: crew-node-pulse 2.6s ease-in-out infinite; }
+@keyframes crew-node-pulse {
+  0%, 100% { box-shadow: 0 0 0 calc(clamp(0, (var(--dawn) - var(--at)) * 5, 1) * 3px) rgba(255, 106, 0, 0.16); }
+  50% { box-shadow: 0 0 0 calc(clamp(0, (var(--dawn) - var(--at)) * 5, 1) * 6px) rgba(255, 106, 0, 0.26); }
+}
+.crew-search input:focus { box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.18); }
+.crew-tab:hover { transform: translateY(-1px); }
+.crew-tab:active { transform: scale(0.96); }
+.crew-kicker { animation: crew-kicker-in 700ms var(--ease-out) both; }
+@keyframes crew-kicker-in {
+  from { opacity: 0; letter-spacing: 0.3em; }
+  to { opacity: 1; letter-spacing: 0.14em; }
+}
+.crew-note { transition: opacity 320ms ease; }
+.crew-copy:hover .crew-note { opacity: 1; }
+
+.crew-empty {
+  position: absolute;
+  right: clamp(var(--space-3), 4vw, var(--space-6));
+  top: 112px;
+  width: min(340px, 80%);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #17171a;
+  color: #cfc9bd;
+}
+.crew-empty .crew-cta { justify-self: start; }
+
+/* Tablet: rig and badge scale together so hook alignment holds.
+   Rig height is width x 360/216; badge top is width x 320/216. */
+@media (max-width: 1100px) {
+  .crew-stage { min-height: 736px; }
+  .crew-badge-pos, .crew-badge { width: 192px; }
+  .crew-rig { width: 192px; height: 320px; }
+  .crew-badge { height: 296px; }
+  .crew-unit { padding-top: 284px; }
+  .crew-badge .crew-slot { top: 9px; }
+  .crew-badge-pos-1 { left: 29%; }
+  .crew-badge-pos-2 { left: 44.5%; }
+  .crew-badge-pos-3 { left: 60%; }
+  .crew-badge-pos-4 { left: 74.5%; }
+  .crew-vertical { transform: scaleX(0.68) scale(0.84); transform-origin: top left; }
+  .crew-photo, .crew-skel-cover { width: 100px; }
+  .crew-expand-panel { grid-template-columns: 232px 1fr; gap: var(--space-3); padding: var(--space-3); }
+  .crew-expand-badge { width: 232px; --expand-scale: 0.88; transform: scale(0.88); transform-origin: top left; margin-bottom: -64px; }
+}
+
+/* Phone: its own layout, not a squeezed desktop. Two columns of two
+   badges, every face fully on stage, headline and CTA below. */
+@media (max-width: 720px) {
+  .crew-stage { min-height: 1280px; border-radius: var(--radius-lg); }
+  .crew-stage:has(.crew-badge-pos-5) { min-height: 1744px; }
+  .crew-kicker { top: var(--space-3); z-index: 30; }
+  .crew-pause { top: var(--space-2); bottom: auto; }
+  .crew-search { top: 64px; }
+  .crew-badge-pos, .crew-badge { width: 148px; }
+  .crew-rig { width: 148px; height: 247px; }
+  .crew-badge { height: 258px; }
+  .crew-unit { padding-top: 219px; }
+  .crew-badge .crew-slot { top: 6px; width: 40px; }
+  .crew-badge-pos-1 { left: 2%; top: 24px; }
+  .crew-badge-pos-2 { left: 54%; top: -16px; }
+  /* Lower-row straps pass behind the upper badges, not across
+     their printed faces. Hover still raises a badge to the front. */
+  .crew-badge-pos-3 { left: 2%; top: 512px; z-index: 1; }
+  .crew-badge-pos-4 { left: 54%; top: 472px; z-index: 1; }
+  .crew-badge-pos-5 { left: 3%; top: 1000px; }
+  .crew-badge-pos-6 { left: 53%; top: 960px; }
+  .crew-copy { width: auto; right: clamp(var(--space-3), 4vw, var(--space-6)); bottom: var(--space-3); }
+  .crew-photo, .crew-skel-cover { width: 80px; }
+  .crew-skel-vertical { top: 58px; left: 10px; height: 128px; width: 17px; }
+  .crew-skel-name { width: 64px; }
+  .crew-skel-barcode { width: 40px; }
+  .crew-vertical { top: 54px; left: 7px; transform: scaleX(0.68) scale(0.62); transform-origin: top left; }
+  .crew-front { padding-left: 38px; }
+  .crew-badge-top { letter-spacing: 0.03em; gap: 4px; }
+  .crew-barcode { width: 40px; }
+  .crew-empty { left: var(--space-3); right: var(--space-3); width: auto; }
+  .crew-progress { right: 6px; top: 128px; bottom: 128px; }
+  .crew-search-empty { width: min(320px, calc(100% - 32px)); top: 34%; }
+  .crew-expand-skeleton { width: calc(100% - 48px); }
+  .crew-expand { padding: var(--space-2); }
+  .crew-expand-panel { grid-template-columns: 1fr; gap: var(--space-2); padding: var(--space-3); }
+  .crew-expand-badge { margin: 0 auto -120px; --expand-scale: 0.78; transform: scale(0.78); transform-origin: top center; }
+  .crew-expand-body { padding-top: 0; }
+}
+
+/* Scroll reveal: visible by default, hidden start only with JS motion. */
+.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 560ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js-motion .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -327,8 +1417,16 @@ button[disabled] { cursor: not-allowed; }
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .carousel-card:hover .card-cover img,
   .project-card:hover .card-cover img { transform: none; }
+  .crew-sway { animation: none; }
+  .crew-rig-strap, .crew-rig-hook, .crew-expand-badge,
+  .crew-expand-strap, .crew-expand-hook, .crew-progress-node,
+  .crew-kicker { animation: none; }
+  .crew-search-empty-hook { animation: none; }
+  .crew-burst { display: none; }
+  .crew-badge { transition: none; }
+  .crew-cta::after { display: none; }
+  .btn:hover, .chip:hover, .project-card:hover { transform: none; }
 }
 
 .prose-plain {

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 328" preserveAspectRatio="none" role="img" aria-label="Printed PVC badge material">
+  <!-- Original HYDRA graphic resource: printed PVC card material.
+       Fine print grain plus one dull sheen band where the upper-right
+       light catches the plastic. Layered over flat badge colours. -->
+  <defs>
+    <pattern id="grain" width="3" height="3" patternUnits="userSpaceOnUse">
+      <rect width="3" height="3" fill="transparent"/>
+      <rect y="0" width="3" height="1" fill="rgba(0,0,0,0.05)"/>
+      <rect x="0" width="1" height="3" fill="rgba(255,255,255,0.04)"/>
+    </pattern>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.47" stop-color="#fff" stop-opacity="0.07"/>
+      <stop offset="0.56" stop-color="#fff" stop-opacity="0.02"/>
+      <stop offset="0.68" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="falloff" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.05"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.09"/>
+    </linearGradient>
+  </defs>
+  <rect width="216" height="328" fill="url(#falloff)"/>
+  <rect width="216" height="328" fill="url(#grain)"/>
+  <rect width="216" height="328" fill="url(#sheen)"/>
+</svg>

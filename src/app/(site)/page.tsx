@@ -4,7 +4,7 @@ import { getSettings } from '@/lib/settings'
 import { projectCategories } from '@/lib/category'
 import { DEFAULT_SETTINGS, formatDate } from '@/lib/types'
 import type { Announcement, ChangelogEntry, PublicProject } from '@/lib/types'
-import { ProjectCarousel } from '@/components/site/ProjectCarousel'
+import { HeroDeck } from '@/components/site/HeroDeck'
 import { Catalogue } from '@/components/site/Catalogue'
 import { ProjectCard } from '@/components/site/ProjectCard'
 
@@ -14,7 +14,7 @@ function PanelHead({ eyebrow, title, lede }: { eyebrow: string; title: string; l
   return (
     <div className="mb-6">
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className="heading text-[clamp(1.6rem,3.5vw,2.2rem)]">{title}</h2>
+      <h2 className="heading type-h2">{title}</h2>
       {lede ? <p className="text-[var(--muted)] mt-2 max-w-[65ch]">{lede}</p> : null}
     </div>
   )
@@ -48,7 +48,7 @@ export default async function HomePage() {
       : ''
 
   return (
-    <div className="shell py-7 grid gap-6">
+    <div className="shell py-8 grid gap-8">
       {announcements.length > 0 ? (
         <div className="panel !py-4" role="status">
           {announcements.map((a) => (
@@ -61,18 +61,15 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      {/* Intro strip */}
-      <section className="panel reveal !py-10" id="top">
-        <p className="eyebrow">{settings.hero_kicker}</p>
-        <h1 className="heading text-[clamp(2.1rem,5.5vw,3.4rem)] max-w-[20ch]">{settings.hero_title}</h1>
-        <p className="text-[var(--muted)] text-[1.05rem] leading-relaxed max-w-[62ch] mt-4">
-          {settings.hero_subtitle}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/projects" className="btn btn-accent">Browse projects</Link>
-          <Link href="#latest-releases" className="btn">Latest downloads</Link>
-        </div>
-      </section>
+      {/* Hook: headline lower-left, hanging crew badges over a Three.js
+          depth field. Drag a badge, click to flip it, open its page.
+          Scroll turns the stage from night to dawn (GSAP ScrollTrigger). */}
+      <HeroDeck
+        projects={carouselItems}
+        kicker={settings.hero_kicker}
+        title={settings.hero_title}
+        subtitle={settings.hero_subtitle}
+      />
 
       {dbError ? (
         <p className="panel !py-4 text-sm" role="alert">
@@ -80,22 +77,6 @@ export default async function HomePage() {
           <span className="text-[var(--muted)]">The project database could not be reached. Try again shortly.</span>
         </p>
       ) : null}
-
-      {/* Featured sliding rail */}
-      <section className="panel reveal" id="featured" aria-labelledby="featured-h">
-        <div id="featured-h">
-          <PanelHead
-            eyebrow="Featured"
-            title="Featured projects"
-            lede="The main HYDRA projects, artwork first. Projects still in development say so plainly and have no download button until a release exists."
-          />
-        </div>
-        {carouselItems.length > 0 ? (
-          <ProjectCarousel projects={carouselItems} />
-        ) : (
-          <p className="text-[var(--muted)]">No projects published yet. They will appear here once added in the admin dashboard.</p>
-        )}
-      </section>
 
       {/* Latest releases */}
       <section className="panel reveal" id="latest-releases" aria-labelledby="releases-h">

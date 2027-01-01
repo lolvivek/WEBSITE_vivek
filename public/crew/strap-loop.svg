@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -1440 216 1800" role="img" aria-label="Black woven lanyard straps converging into the metal hook">
+  <!-- Original HYDRA graphic resource: woven webbing straps.
+       The bands run 1440px ABOVE the rig origin (viewBox starts at
+       y=-1440) so the strap tips sit far beyond the stage top edge
+       at every breakpoint, scroll offset, sway angle and drag pull:
+       a hanging badge never shows where its strap ends. The long
+       upper run stays near-vertical like a real lanyard loop and
+       only converges in the last stretch, where both ends run down
+       INTO the crimp sleeve drawn by metal-hook.svg (layered on
+       top, same x/y space for y 0..360), so fabric is visibly
+       clamped inside the hardware, never floating beside it.
+       Light comes from the upper right, matching the badge faces. -->
+  <defs>
+    <pattern id="weave" width="7" height="5" patternUnits="userSpaceOnUse">
+      <rect width="7" height="5" fill="#121215"/>
+      <rect y="0" width="7" height="1.6" fill="#1b1b20"/>
+      <rect y="3.4" width="7" height="1.6" fill="#0a0a0c"/>
+    </pattern>
+    <linearGradient id="strapShadeL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#fff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="strapShadeR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.5"/>
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0.09"/>
+      <stop offset="0.7" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.6"/>
+    </linearGradient>
+    <filter id="strapShadow" x="-30%" y="-2%" width="160%" height="106%">
+      <feDropShadow dx="-5" dy="9" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#strapShadow)">
+    <!-- Left strap: wide band hanging from far above the stage,
+         near-vertical on the long run, curving in where the webbing
+         folds into the sleeve. End bottom y=262 sits well inside
+         the crimp (y 224 to 270 in metal-hook.svg). -->
+    <path d="M-34 -1454 C-30 -900 -26 -300 -18 20 C-8 120 34 200 80 262 L108 262 C74 196 44 112 40 20 C36 -300 32 -900 30 -1454 Z" fill="url(#weave)"/>
+    <path d="M-34 -1454 C-30 -900 -26 -300 -18 20 C-8 120 34 200 80 262 L108 262 C74 196 44 112 40 20 C36 -300 32 -900 30 -1454 Z" fill="url(#strapShadeL)"/>
+    <!-- Right strap, mirrored, ends meet at the centreline. -->
+    <path d="M186 -1454 C184 -900 180 -300 176 20 C172 112 142 196 108 262 L136 262 C182 200 224 120 234 20 C242 -300 246 -900 250 -1454 Z" fill="url(#weave)"/>
+    <path d="M186 -1454 C184 -900 180 -300 176 20 C172 112 142 196 108 262 L136 262 C182 200 224 120 234 20 C242 -300 246 -900 250 -1454 Z" fill="url(#strapShadeR)"/>
+
+    <!-- Selvedge edges: dark rim with a thin lit line toward light. -->
+    <path d="M-34 -1454 C-30 -900 -26 -300 -18 20 C-8 120 34 200 80 262" stroke="#050506" stroke-width="3" fill="none"/>
+    <path d="M30 -1454 C32 -900 36 -300 40 20 C44 112 74 196 108 262" stroke="rgba(255,255,255,0.13)" stroke-width="1.6" fill="none"/>
+    <path d="M186 -1454 C184 -900 180 -300 176 20 C172 112 142 196 108 262" stroke="rgba(255,255,255,0.10)" stroke-width="1.6" fill="none"/>
+    <path d="M250 -1454 C246 -900 242 -300 234 20 C224 120 182 200 136 262" stroke="#050506" stroke-width="3" fill="none"/>
+
+    <!-- Edge stitching in dull thread, following each strap edge. -->
+    <path d="M-22 -1454 C-18 -900 -14 -300 -6 20 C4 116 42 192 86 254" stroke="rgba(168,168,176,0.30)" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+    <path d="M18 -1454 C20 -900 24 -300 28 20 C32 108 58 188 100 254" stroke="rgba(168,168,176,0.24)" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+    <path d="M198 -1454 C196 -900 192 -300 188 20 C184 108 158 188 116 254" stroke="rgba(168,168,176,0.24)" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+    <path d="M238 -1454 C234 -900 230 -300 222 20 C212 116 174 192 130 254" stroke="rgba(168,168,176,0.30)" stroke-width="1.7" stroke-dasharray="5 4" fill="none"/>
+
+    <!-- Bar-tack stitching where each strap folds toward the sleeve:
+         two stitched rows across the band, with fold shading below. -->
+    <g stroke="rgba(176,176,184,0.38)" stroke-width="1.8" stroke-dasharray="4.5 3.5">
+      <path d="M42 196 L66 192" fill="none"/>
+      <path d="M46 210 L70 206" fill="none"/>
+      <path d="M150 192 L174 196" fill="none"/>
+      <path d="M146 206 L170 210" fill="none"/>
+    </g>
+    <path d="M48 214 L88 208 L96 240 L58 242 Z" fill="rgba(0,0,0,0.28)"/>
+    <path d="M128 208 L168 214 L158 242 L120 240 Z" fill="rgba(0,0,0,0.28)"/>
+
+    <!-- Centre seam shadow where the two folded ends meet. -->
+    <path d="M108 196 L108 262" stroke="rgba(0,0,0,0.55)" stroke-width="2.4"/>
+  </g>
+</svg>

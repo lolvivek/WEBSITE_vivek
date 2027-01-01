@@ -238,7 +238,37 @@ try {
     assert(res.text.includes('id="latest-releases"'), 'latest releases section missing')
     assert(res.text.includes('id="about"'), 'about section missing')
     assert(res.text.includes('id="contact"'), 'contact section missing')
-    assert(res.text.includes('carousel-track'), 'carousel track missing')
+    assert(res.text.includes('crew-stage'), 'crew badge stage missing')
+    assert(res.text.includes('crew-depth'), 'three.js depth canvas missing')
+    assert(res.text.includes('crew-dawn'), 'scroll dawn overlay missing')
+    assert(res.text.includes('crew-title-word'), 'staggered title words missing')
+    assert(res.text.includes('crew-badge'), 'crew project badges missing')
+    assert(res.text.includes('/crew/strap-loop.svg'), 'drawn strap resource missing')
+    const strap = await owner.req('GET', '/crew/strap-loop.svg')
+    eq(strap.status, 200)
+    assert(
+      strap.text.includes('viewBox="0 -1440 216 1800"'),
+      'strap asset must run far above the rig so no tip shows',
+    )
+    assert(res.text.includes('/crew/metal-hook.svg'), 'drawn metal hook resource missing')
+    assert(res.text.includes('crew-unit'), 'hanging unit wrapper missing')
+    assert(res.text.includes('crew-magnet'), 'magnetic badge layer missing')
+    assert(res.text.includes('crew-slot'), 'badge slot missing')
+    assert(res.text.includes('crew-expand-panel'), 'expanded badge panel missing')
+    assert(res.text.includes('crew-search'), 'expanding project search missing')
+    assert(res.text.includes('crew-search-feedback'), 'real-time search feedback missing')
+    assert(res.text.includes('crew-progress'), 'connected scroll progress missing')
+    assert(res.text.includes('crew-expand-skeleton'), 'panel skeleton handoff missing')
+    assert(res.text.includes('Swipe sideways to switch project'), 'panel swipe hint missing')
+    assert(res.text.includes('theme-toggle'), 'animated theme toggle missing')
+    assert(res.text.includes('crew-tabs'), 'panel project tabs missing')
+    assert(res.text.includes('crew-skeleton-face'), 'skeleton badge face missing')
+    assert(res.text.includes('crew-skel-cover'), 'skeleton cover placeholder missing')
+    assert(res.text.includes('Pause sway'), 'sway pause control missing')
+    assert(res.text.includes('Open project'), 'expanded panel open link missing')
+    for (const slug of ['prithvi', 'omnivault', 'ebook-generator', 'minecraft-forge-modpack']) {
+      assert(res.text.includes(`href="/projects/${slug}"`), `badge does not open /projects/${slug}`)
+    }
   })
 
   await test('Homepage does not expose the admin path or fake download links', async () => {

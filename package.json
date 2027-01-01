@@ -19,6 +19,7 @@
     "@vercel/blob": "^3.0.1",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
+    "gsap": "^3.15.1",
     "next": "16.5.3",
     "otpauth": "^9.6.0",
     "pg": "^8.23.1",
@@ -26,6 +27,7 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "sonner": "^2.0.8",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -35,6 +37,7 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.188.0",
     "embedded-postgres": "19.0.0-beta.20",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0"

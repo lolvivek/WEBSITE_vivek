@@ -1,4 +1,7 @@
+'use client'
+
 import clsx from 'clsx'
+import { useState } from 'react'
 
 export function CoverImage({
   src,
@@ -11,6 +14,7 @@ export function CoverImage({
   className?: string
   priority?: boolean
 }) {
+  const [loaded, setLoaded] = useState(false)
   if (!src) {
     return (
       <div
@@ -32,6 +36,11 @@ export function CoverImage({
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       draggable={false}
+      data-loaded={loaded}
+      onLoad={() => setLoaded(true)}
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth > 0) setLoaded(true)
+      }}
     />
   )
 }

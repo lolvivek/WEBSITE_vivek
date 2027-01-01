@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 360" role="img" aria-label="Matte zinc crimp, swivel hook and split ring">
+  <!-- Original HYDRA graphic resource: lanyard hardware, layered over
+       strap-loop.svg in the same viewBox. The crimp sleeve covers the
+       strap ends (fabric enters its top slit), the swivel hangs from
+       the sleeve, and the split ring hangs from the swivel eye. The
+       ring lower arc crosses the badge slot at y=336 in badge space
+       (badge top y=320, slot centre 16px below the card top). -->
+  <defs>
+    <linearGradient id="zinc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38383f"/>
+      <stop offset="0.3" stop-color="#5c5c65"/>
+      <stop offset="0.62" stop-color="#74747e"/>
+      <stop offset="0.8" stop-color="#888892"/>
+      <stop offset="1" stop-color="#404047"/>
+    </linearGradient>
+    <linearGradient id="zincDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a3a41"/>
+      <stop offset="0.35" stop-color="#62626c"/>
+      <stop offset="0.7" stop-color="#83838d"/>
+      <stop offset="1" stop-color="#414149"/>
+    </linearGradient>
+    <radialGradient id="rivet" cx="0.62" cy="0.34" r="0.85">
+      <stop offset="0" stop-color="#9a9aa2"/>
+      <stop offset="0.58" stop-color="#787882"/>
+      <stop offset="1" stop-color="#3a3a41"/>
+    </radialGradient>
+    <pattern id="brush" width="3" height="4" patternUnits="userSpaceOnUse">
+      <rect width="3" height="4" fill="transparent"/>
+      <rect y="0" width="3" height="0.8" fill="rgba(255,255,255,0.07)"/>
+      <rect y="2.2" width="3" height="0.8" fill="rgba(0,0,0,0.10)"/>
+    </pattern>
+    <filter id="hookShadow" x="-40%" y="-10%" width="180%" height="125%">
+      <feDropShadow dx="-4" dy="7" stdDeviation="5" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#hookShadow)">
+    <!-- Crimp sleeve clamping both strap ends. Top slit is dark where
+         fabric disappears inside; clamp grooves bite across it. -->
+    <path d="M78 224 L138 224 L142 270 L74 270 Z" fill="url(#zinc)"/>
+    <path d="M78 224 L138 224 L142 270 L74 270 Z" fill="url(#brush)"/>
+    <rect x="78" y="224" width="60" height="5" fill="rgba(0,0,0,0.62)"/>
+    <rect x="78" y="229" width="60" height="1.6" fill="rgba(255,255,255,0.22)"/>
+    <path d="M76 240 L140 240" stroke="rgba(0,0,0,0.34)" stroke-width="2"/>
+    <path d="M76 242.4 L140 242.4" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+    <path d="M75 258 L141 258" stroke="rgba(0,0,0,0.30)" stroke-width="2"/>
+    <path d="M75 260.4 L141 260.4" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+    <!-- Dull stamped rivets, small so they never read as eyes. -->
+    <circle cx="90" cy="249" r="3.4" fill="url(#rivet)"/>
+    <circle cx="126" cy="249" r="3.4" fill="url(#rivet)"/>
+    <path d="M74 270 L142 270" stroke="rgba(0,0,0,0.55)" stroke-width="2.4"/>
+
+    <!-- Swivel: neck collar under the sleeve, barrel, seam, eye stud.
+         Each part overlaps the next so the chain has no gaps. -->
+    <rect x="94" y="268" width="28" height="10" rx="3" fill="url(#zincDark)"/>
+    <rect x="95" y="276" width="26" height="30" rx="5" fill="url(#zinc)"/>
+    <rect x="95" y="276" width="26" height="30" rx="5" fill="url(#brush)"/>
+    <rect x="97" y="289" width="22" height="2.6" fill="rgba(14,14,17,0.6)"/>
+    <rect x="97" y="292" width="22" height="1.2" fill="rgba(255,255,255,0.2)"/>
+    <circle cx="108" cy="309" r="7" fill="url(#rivet)"/>
+
+    <!-- Split ring: doubled wire loop hanging from the swivel eye,
+         lower arc threaded through the badge slot. Outer wire plus a
+         second offset wire so it reads as a split ring, not a torus. -->
+    <ellipse cx="108" cy="330" rx="21" ry="28" fill="none" stroke="#7d7d87" stroke-width="5.4"/>
+    <ellipse cx="108" cy="330" rx="21" ry="28" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="46 120" stroke-dashoffset="-18"/>
+    <ellipse cx="105.5" cy="330" rx="18.5" ry="25.5" fill="none" stroke="rgba(156,156,165,0.8)" stroke-width="3"/>
+    <ellipse cx="108" cy="330" rx="21" ry="28" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="5.4" stroke-dasharray="30 136" stroke-dashoffset="58"/>
+  </g>
+</svg>
